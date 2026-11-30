@@ -1,30 +1,27 @@
-<div class="div-filter" [formGroup]="condicao">
+<div class="div-filter" [formGroup]="form">
   <div class="grid">
     <!-- Categoria -->
-    <app-object-trigger-category
-      class="col-5 min-w-0"
-      [controle]="condicao.controls.categoriaId"
-      [grupos]="grupos"
-      (categoriaChange)="aoMudarCategoria(condicao)"
-    />
+    <!-- O rótulo não é associado ao select (decisão do time) -->
+    <div class="col-5 flex flex-column gap-2 min-w-0">
+      <span class="equipment-event-label">{{ 'portal.generic.label.category' | translate }}</span>
+      <app-object-trigger-field-fk
+        [objectTriggerFields]="objectTriggerFields"
+        [selectedFieldId]="form.controls.categoriaId.value ?? undefined"
+        [enabled]="enabled"
+        (fieldSelected)="aoEscolherCategoria($event)"
+        (cleared)="aoLimparCategoria()"
+      />
+    </div>
 
-    <!-- Operador -->
+    <!-- Operador: o rótulo não é associado ao select, como na Categoria -->
     <div class="col-3 flex flex-column gap-2 min-w-0">
-      <label class="equipment-event-label" [for]="uid + '-operador'">{{ 'iclass.generic.label.select-operator' | translate }}</label>
-      <p-dropdown
-        formControlName="operador"
-        [inputId]="uid + '-operador'"
-        [options]="operadores"
-        scrollHeight="480px"
-        appendTo="body"
-        [class.field-invalid]="exibirErro(condicao.controls.operador)"
-        [placeholder]="'portal.generic.label.select' | translate"
-        (onChange)="aoMudarOperador(condicao)"
-      >
-        <ng-template pTemplate="selectedItem" let-operador>{{ tagOperador[operador] | translate }}</ng-template>
-        <ng-template pTemplate="item" let-operador>{{ tagOperador[operador] | translate }}</ng-template>
-      </p-dropdown>
-      @if (exibirErro(condicao.controls.operador)) {
+      <span class="equipment-event-label">{{ 'iclass.generic.label.select-operator' | translate }}</span>
+      <app-object-trigger-operator
+        [selectedOperator]="form.controls.operador.value ?? undefined"
+        [enabled]="form.controls.operador.enabled"
+        (operatorSelected)="aoEscolherOperador($event)"
+      />
+      @if (exibirErro(form.controls.operador)) {
         <p class="caption restrictions-header-error m-0">{{ 'portal.generic.label.required-field' | translate }}</p>
       }
     </div>
@@ -32,7 +29,7 @@
     <!-- Valor: o controle depende do tipo da categoria; "Entre" e "Entre ou igual" usam dois campos (de e até) -->
     <div class="col-4 flex flex-column gap-2 min-w-0">
       <label class="equipment-event-label" [for]="uid + '-valor'">{{ 'portal.generic.label.value' | translate }}</label>
-      @if (usaIntervalo(condicao)) {
+      @if (usaIntervalo(form)) {
         <div class="flex gap-2">
           <div class="flex-1 min-w-0">
             <ng-container
@@ -50,26 +47,26 @@
           *ngTemplateOutlet="campoValor; context: { campo: 'valor', id: uid + '-valor', intervalo: null, rotulo: null }"
         />
       }
-      @if (categoriaDe(condicao) && (exibirErro(condicao.controls.valor) || exibirErro(condicao.controls.valorFim))) {
+      @if (categoriaDe(form) && (exibirErro(form.controls.valor) || exibirErro(form.controls.valorFim))) {
         <p class="caption restrictions-header-error m-0">{{ 'portal.generic.label.required-field' | translate }}</p>
       }
     </div>
 
     <!-- Um campo de valor: "campo" é o controle (valor ou valorFim); "intervalo" é o placeholder De/Até -->
     <ng-template #campoValor let-campo="campo" let-id="id" let-intervalo="intervalo" let-rotulo="rotulo">
-      @switch (categoriaDe(condicao)?.tipo) {
+      @switch (categoriaDe(form)?.tipo) {
         @case ('LISTA') {
           <p-dropdown
             [formControlName]="campo"
             [inputId]="id"
             [ariaLabel]="rotulo ? (rotulo | translate) : undefined"
-            [options]="categoriaDe(condicao)?.valores ?? []"
+            [options]="categoriaDe(form)?.valores ?? []"
             scrollHeight="480px"
             optionLabel="label"
             optionValue="id"
             appendTo="body"
-            [class.field-invalid]="exibirErro(condicao.get(campo)!)"
-            [placeholder]="placeholderValor(condicao, 'portal.generic.placeholder.select-value', intervalo) | translate"
+            [class.field-invalid]="exibirErro(form.get(campo)!)"
+            [placeholder]="placeholderValor(form, 'portal.generic.placeholder.select-value', intervalo) | translate"
           />
         }
         @case ('NUMERO') {
@@ -83,7 +80,7 @@
             [maxFractionDigits]="2"
             styleClass="w-full"
             inputStyleClass="ui-input w-full"
-            [placeholder]="placeholderValor(condicao, 'portal.generic.placeholder.number-value', intervalo) | translate"
+            [placeholder]="placeholderValor(form, 'portal.generic.placeholder.number-value', intervalo) | translate"
           />
         }
         @case ('DATA') {
@@ -96,7 +93,7 @@
             appendTo="body"
             styleClass="w-full"
             inputStyleClass="ui-input"
-            [placeholder]="placeholderValor(condicao, '', intervalo) | translate"
+            [placeholder]="placeholderValor(form, '', intervalo) | translate"
           />
         }
         @case ('TEXTO') {
@@ -107,7 +104,7 @@
             class="ui-input w-full"
             [id]="id"
             [attr.aria-label]="rotulo ? (rotulo | translate) : null"
-            [placeholder]="placeholderValor(condicao, 'portal.generic.placeholder.type-value', intervalo) | translate"
+            [placeholder]="placeholderValor(form, 'portal.generic.placeholder.type-value', intervalo) | translate"
           />
         }
         @default {

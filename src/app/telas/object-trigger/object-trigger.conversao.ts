@@ -12,7 +12,6 @@ import {
 import {
   CategoriaCondicao,
   Condicao,
-  GrupoCategoria,
   MetodoHttp,
   OPERADORES,
   ObjectTrigger,
@@ -99,29 +98,21 @@ function tipoDoCampo(campo: ObjectTriggerFieldDTO): TipoCampo {
   }
 }
 
-/** Campos da API agrupados por categoria (objeto), como o dropdown de Categoria mostra. */
-export function deCamposDTO(campos: ObjectTriggerFieldDTO[]): GrupoCategoria[] {
-  const grupos = new Map<number, GrupoCategoria>();
-  for (const campo of campos) {
-    const nomeDoGrupo = texto(campo.objectTranslationTag);
-    let grupo = grupos.get(campo.objectType);
-    if (!grupo) {
-      grupo = { label: nomeDoGrupo, itens: [] };
-      grupos.set(campo.objectType, grupo);
-    }
+/** Campos da API como categorias da tela, um item por campo (a ordem de exibição é do select). */
+export function deCamposDTO(campos: ObjectTriggerFieldDTO[]): CategoriaCondicao[] {
+  return campos.map(campo => {
     const item: CategoriaCondicao = {
       id: String(campo.id),
       label: texto(campo.translationTag),
-      grupo: nomeDoGrupo,
+      grupo: texto(campo.objectTranslationTag),
       tipo: tipoDoCampo(campo)
     };
     const valores = VALORES_DO_CAMPO.get(campo.name);
     if (valores) {
       item.valores = valores;
     }
-    grupo.itens.push(item);
-  }
-  return [...grupos.values()];
+    return item;
+  });
 }
 
 /** Nome do webhook em `description` e descrição em `notes` (⚠ P28). */
@@ -165,11 +156,15 @@ export function deObjectTriggerDTO(gatilho: ObjectTriggerDTO): ObjectTrigger {
       todas: condicoes.filter(c => c.type === ObjectTriggerConditionType.AND).map(deCondicaoDTO),
       qualquer: condicoes.filter(c => c.type === ObjectTriggerConditionType.OR).map(deCondicaoDTO)
     },
-    acoes: (gatilho.actions ?? []).map(acao => ({
-      tipo: 'WEBHOOK',
-      webhookId: String(acao.referredObjectId),
-      corpo: acao.param1 ?? ''
-    }))
+    acoes: (gatilho.actions ?? []).map(acao =>
+      acao.type === ObjectTriggerActionType.CLOSE_EVENT
+        ? { tipo: 'ENCERRAR_EVENTO' as const, webhookId: null, corpo: '' }
+        : {
+            tipo: 'WEBHOOK' as const,
+            webhookId: acao.referredObjectId == null ? null : String(acao.referredObjectId),
+            corpo: acao.param1 ?? ''
+          }
+    )
   };
 }
 
@@ -196,10 +191,11 @@ export function paraObjectTriggerDTO(gatilho: ObjectTrigger): ObjectTriggerDTO {
       ...gatilho.condicoes.todas.map(c => paraCondicaoDTO(c, ObjectTriggerConditionType.AND)),
       ...gatilho.condicoes.qualquer.map(c => paraCondicaoDTO(c, ObjectTriggerConditionType.OR))
     ],
-    actions: gatilho.acoes.map(acao => ({
-      type: ObjectTriggerActionType.WEBHOOK_CUSTOM_PAYLOAD,
-      referredObjectId: Number(acao.webhookId),
-      param1: acao.corpo
-    }))
+    // "Encerrar evento" vai sem webhook e sem corpo
+    actions: gatilho.acoes.map(acao =>
+      acao.tipo === 'ENCERRAR_EVENTO'
+        ? { type: ObjectTriggerActionType.CLOSE_EVENT, referredObjectId: null, param1: null }
+        : { type: ObjectTriggerActionType.WEBHOOK_CUSTOM_PAYLOAD, referredObjectId: Number(acao.webhookId), param1: acao.corpo }
+    )
   };
 }

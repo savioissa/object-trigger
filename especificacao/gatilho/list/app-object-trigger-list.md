@@ -1,132 +1,132 @@
 # app-object-trigger-list
 
-### Aplicação
-Contêiner da página de lista de gatilhos. Organiza o cabeçalho com as ações, o painel de
-filtro, os cards e o paginador; é dono do painel de ordenação; e controla qual resultado é
-exibido.
+### Purpose
+Container of the trigger list page. It arranges the header with its actions, the filter
+panel, the cards and the paginator; it owns the sort panel; and it controls which result is
+shown.
 
-### Componentização
-| Componente                 | Tipo    | Onde é usado |
-| -------------------------- | ------- | ------------ |
-| `app-object-trigger-filter` | Interno | Painel de filtro, quando aberto ou com algum filtro preenchido (`app-object-trigger-filter.md`) |
-| `app-object-trigger-card`   | Interno | Um por gatilho da página atual (`app-object-trigger-card.md`) |
-| `p-button`                 | Externo | Botões "Novo", "Filtros", "Ordenação" e "Atualizar" |
-| `app-icl-generic-ordering` | Externo | Painel de ordenação, quando aberto (componente genérico de ordenação do produto) |
-| `p-paginator`              | Externo | Paginação do resultado |
-| `p-skeleton`               | Externo | Estado Carregando |
-| `p-toast`                  | Externo | Mensagem de erro ao carregar (o `p-toast` fica na raiz da aplicação, no canto superior direito) |
+### Components
+| Component                  | Type     | Where it is used |
+| -------------------------- | -------- | ---------------- |
+| `app-object-trigger-filter` | Internal | Filter panel, when open or when some filter is filled in (`app-object-trigger-filter.md`) |
+| `app-object-trigger-card`   | Internal | One per trigger on the current page (`app-object-trigger-card.md`) |
+| `p-button`                 | External | "New", "Filters", "Sort" and "Refresh" buttons |
+| `app-icl-generic-ordering` | External | Sort panel, when open (the product's generic sort component) |
+| `p-paginator`              | External | Result pagination |
+| `p-skeleton`               | External | Loading state |
+| `p-toast`                  | External | Error message on load (the `p-toast` lives at the application root, in the top-right corner) |
 
-### Elementos
+### Elements
 
-#### Título da página
+#### Page title
 - **Tag:** `portal.generic.label.triggers`
 - **CSS:** `page-header__title`;
 
-#### Botão "Novo"
+#### "New" button
 - **Tag:** `portal.generic.label.new`
-- **Componente:** `p-button`
-- **Ícone:** `pi pi-plus`
+- **Component:** `p-button`
+- **Icon:** `pi pi-plus`
 - **CSS:** `btn--md btn--primary header-btn`
-- **Comportamento:** ao clicar, abre a página de criação (`/object-trigger/register`; ver
-  `../README.md` › Criação).
+- **Behavior:** on click, opens the create page (`/object-trigger/register`; see
+  `../README.md` › Create).
 
-#### Botão "Filtros"
-- **Tag:** — (só ícone, sem tooltip nem `aria-label`, por decisão do time)
-- **Componente:** `p-button`
-- **Ícone:** `pi pi-filter`
-- **CSS:** `btn--md btn--neutral header-btn`; 48 × 32px, com a largura padrão do
-  PrimeNG para botão só com ícone.
-- **Comportamento:** ao clicar, abre ou fecha o painel de filtro.
-- **Regras:** com o painel aberto, o elemento que envolve o botão recebe `filter-toggle-active` (borda azul-clara, fundo `#ECF3FF` e ícone azul) e o botão indica que está
-  expandido para leitores de tela. Com o painel fechado, o botão não
-  muda, mesmo com filtro ativo.
+#### "Filters" button
+- **Tag:** — (icon only, no tooltip and no `aria-label`, by team decision)
+- **Component:** `p-button`
+- **Icon:** `pi pi-filter`
+- **CSS:** `btn--md btn--neutral header-btn`; 48 × 32px, with PrimeNG's default width for an
+  icon-only button.
+- **Behavior:** on click, opens or closes the filter panel.
+- **Rules:** with the panel open, the element that wraps the button gets `filter-toggle-active` (light-blue border, `#ECF3FF` background and blue icon) and the button tells
+  screen readers that it is expanded. With the panel closed, the button does not
+  change, even with an active filter.
 
-#### Botão "Ordenação"
-- **Tag:** — (só ícone, sem tooltip nem `aria-label`, por decisão do time)
-- **Componente:** `p-button`
-- **Ícone:** `pi pi-sort-amount-down`
-- **CSS:** `btn--md btn--neutral header-btn`; 48 × 32px, com a largura padrão do
-  PrimeNG para botão só com ícone.
-- **Comportamento:** ao clicar, abre ou fecha o painel de ordenação.
-- **Regras:** com o painel aberto, o elemento que envolve o botão recebe `filter-toggle-active` (borda azul-clara, fundo `#ECF3FF` e ícone azul) e o botão indica que está
-  expandido para leitores de tela.
+#### "Sort" button
+- **Tag:** — (icon only, no tooltip and no `aria-label`, by team decision)
+- **Component:** `p-button`
+- **Icon:** `pi pi-sort-amount-down`
+- **CSS:** `btn--md btn--neutral header-btn`; 48 × 32px, with PrimeNG's default width for an
+  icon-only button.
+- **Behavior:** on click, opens or closes the sort panel.
+- **Rules:** with the panel open, the element that wraps the button gets `filter-toggle-active` (light-blue border, `#ECF3FF` background and blue icon) and the button tells
+  screen readers that it is expanded.
 
-#### Botão "Atualizar"
+#### "Refresh" button
 - **Tag:** `portal.generic.button.refresh`
-- **Componente:** `p-button`
-- **Ícone:** `pi pi-refresh`
+- **Component:** `p-button`
+- **Icon:** `pi pi-refresh`
 - **CSS:** `btn--md btn--primary header-btn`
-- **Comportamento:** ao clicar, aplica o que está preenchido no painel de filtro e busca a
-  lista de novo, mantendo a ordenação. Se o filtro mudou, volta à página 1; se não mudou,
-  mantém a página (e volta à página 1 se ela deixar de existir).
-- **Regras:** durante a carga, mostra o indicador de carregamento e fica desabilitado.
+- **Behavior:** on click, applies what is filled in on the filter panel and fetches the
+  list again, keeping the sort. If the filter changed, it goes back to page 1; if not, it
+  keeps the page (and goes back to page 1 if that page no longer exists).
+- **Rules:** while loading, it shows the loading indicator and is disabled.
 
-#### Painel de filtro
-- **Componente:** `app-object-trigger-filter`
-- **Regras:** aparece com o painel de filtro aberto (campos e "Filtros selecionados") ou,
-  com o painel fechado, quando há algum filtro preenchido (só a linha de "Filtros
-  selecionados"); acima do painel de ordenação.
+#### Filter panel
+- **Component:** `app-object-trigger-filter`
+- **Rules:** shown with the filter panel open (fields and "Selected filters") or, with the
+  panel closed, when some filter is filled in (only the "Selected filters" row); above the
+  sort panel.
 
-#### Painel de ordenação
-- **Componente:** `app-icl-generic-ordering` (componente genérico de ordenação do produto;
-  aparência e comportamento interno são os dele, sem estilo próprio nesta página)
-- **Comportamento:** abre ao clicar no botão "Ordenação" com o painel fechado e fecha ao
-  clicar nele de novo; escolher um campo ou uma direção não fecha o painel. Fechar o painel
-  mantém a ordenação escolhida.
-- **Regras:**
-  - Recebe apenas os campos que podem ser ordenados, nesta ordem: Status
-    (`portal.generic.label.status`) e Descrição (`iclass.generic.label.description`).
-  - Por Status, a ordem crescente é a do enum `ObjectTriggerStatus`: Em edição, Ativo e
-    Inativo; a decrescente, o inverso. Por Descrição, ordem alfabética.
-  - Fica no topo do conteúdo, logo abaixo do painel de filtro quando os dois estão abertos;
-    os dois podem ficar abertos ao mesmo tempo.
-  - Ao mudar a ordenação, a lista volta à página 1.
+#### Sort panel
+- **Component:** `app-icl-generic-ordering` (the product's generic sort component; its look
+  and internal behavior are its own, with no styling of its own on this page)
+- **Behavior:** opens on clicking the "Sort" button with the panel closed and closes on
+  clicking it again; choosing a field or a direction does not close the panel. Closing the
+  panel keeps the chosen sort.
+- **Rules:**
+  - It receives only the fields that can be sorted, in this order: Status
+    (`portal.generic.label.status`) and Description (`iclass.generic.label.description`).
+  - By Status, ascending order follows the `ObjectTriggerStatus` enum: Editing, Active and
+    Inactive; descending is the reverse. By Description, alphabetical order.
+  - It sits at the top of the content, right below the filter panel when both are open;
+    both can be open at the same time.
+  - When the sort changes, the list goes back to page 1.
 
-#### Lista de cards
-- **Componente:** `app-object-trigger-card`, um por gatilho da página atual
-- **CSS:** `list-stack`; 10px entre os cards.
-- **Regras:** os gatilhos aparecem filtrados e ordenados conforme os painéis; sem nenhuma
-  escolha, ordenados pela descrição, em ordem crescente.
-- **Origem do dado:** `ObjectTriggerDTO[]` (endpoint de listagem ainda não documentado; ⚠ P1)
+#### Card list
+- **Component:** `app-object-trigger-card`, one per trigger on the current page
+- **CSS:** `list-stack`; 10px between cards.
+- **Rules:** triggers appear filtered and sorted according to the panels; with no
+  choice, sorted by description, ascending.
+- **Data source:** `ObjectTriggerDTO[]` (list endpoint not documented yet; ⚠ P1)
 
-#### Paginador
-- **Componente:** `p-paginator`
-- **CSS:** `reduce-paginator-size` no elemento que envolve o paginador; alinhado à
-  direita, com botões de 32px e o fundo branco do PrimeNG.
-- **Comportamento:** ao trocar de página, exibe os cards da página escolhida.
+#### Paginator
+- **Component:** `p-paginator`
+- **CSS:** `reduce-paginator-size` on the element that wraps the paginator; aligned to the
+  right, with 32px buttons and PrimeNG's white background.
+- **Behavior:** on changing page, shows the cards of the chosen page.
 
-#### Mensagem de lista vazia
+#### Empty list message
 - **Tag:** `portal.generic.label.empty-trigger-list`
-- **Ícone:** `pi pi-folder-open`
+- **Icon:** `pi pi-folder-open`
 - **CSS:** `req-empty`
-- **Regras:** só no estado Vazio (sem cadastro).
+- **Rules:** only in the Empty state (nothing registered).
 
-#### Mensagem de sem resultado
+#### No results message
 - **Tag:** `portal.generic.results-not-found`
-- **Ícone:** `pi pi-search`
+- **Icon:** `pi pi-search`
 - **CSS:** `req-empty`
-- **Regras:** só no estado Sem resultado (com filtro).
+- **Rules:** only in the No results state (with filter).
 
 ### Layout
-A página é uma coluna com fundo `#FAFAFA` e altura mínima do espaço disponível, dividida em
-duas seções:
+The page is a column with a `#FAFAFA` background and the minimum height of the available
+space, split into two sections:
 
-1. **Cabeçalho (`page-header`; fixo no topo ao rolar):** título à esquerda;
-   botões "Novo", "Filtros", "Ordenação" e "Atualizar" à direita (`page-header__actions`), nessa ordem, com 8px entre eles.
-2. **Conteúdo (`page-content`; abaixo do cabeçalho, largura toda, 16px entre os
-   blocos):** painéis abertos (filtro acima da ordenação, em `list-stack`, com 10px
-   entre eles), lista de cards e paginador.
+1. **Header (`page-header`; fixed at the top on scroll):** title on the left;
+   "New", "Filters", "Sort" and "Refresh" buttons on the right (`page-header__actions`), in that order, with 8px between them.
+2. **Content (`page-content`; below the header, full width, 16px between
+   blocks):** open panels (filter above sort, in `list-stack`, with 10px
+   between them), card list and paginator.
 
-### Estados
-| Estado                     | Quando                                                                 | O que deve ser exibido |
-| -------------------------- | ---------------------------------------------------------------------- | ---------------------- |
-| Carregando                 | Ao abrir a página e durante o "Atualizar"                              | 7 cards em skeleton (`reg-card`, com `flex align-items-center gap-3 px-3 py-3`, PrimeFlex: as mesmas colunas do card: à esquerda, um `p-skeleton` de 72 × 14px no lugar do chip; no centro, rótulo de 64 × 12px e valor de 260 × 14px empilhados com 8px entre eles), ocultos para leitores de tela, na área com `aria-busy="true"`; "Atualizar" com indicador e desabilitado |
-| Com resultados             | Carga concluída e ao menos um gatilho depois do filtro                 | Cards da página atual e paginador |
-| Vazio (sem cadastro)       | Nenhum gatilho cadastrado                                              | Ícone `pi pi-folder-open` e `portal.generic.label.empty-trigger-list`, centralizados |
-| Sem resultado (com filtro) | Há gatilhos cadastrados, mas nenhum atende ao filtro aplicado          | Ícone `pi pi-search` e `portal.generic.results-not-found`, centralizados |
-| Erro                       | A busca da lista falhou                                                | Toast de erro com o título `portal.generic.label.error-loading-data` e o texto `portal.generic.label.unable-load-triggers`. Na primeira carga, a área da lista fica vazia (nem cards nem mensagem de vazio); ao "Atualizar", os cards que já estavam na tela continuam |
+### States
+| State                      | When                                                                   | What is shown |
+| -------------------------- | ---------------------------------------------------------------------- | ------------- |
+| Loading                    | On opening the page and during "Refresh"                               | 7 skeleton cards (`reg-card`, with `flex align-items-center gap-3 px-3 py-3`, PrimeFlex: the same columns as the card: on the left, a 72 × 14px `p-skeleton` in place of the chip; in the center, a 64 × 12px label and a 260 × 14px value stacked with 8px between them), hidden from screen readers, in the area with `aria-busy="true"`; "Refresh" with indicator and disabled |
+| With results               | Load finished and at least one trigger after the filter               | Cards of the current page and paginator |
+| Empty (nothing registered) | No trigger registered                                                  | `pi pi-folder-open` icon and `portal.generic.label.empty-trigger-list`, centered |
+| No results (with filter)   | There are registered triggers, but none matches the applied filter    | `pi pi-search` icon and `portal.generic.results-not-found`, centered |
+| Error                      | Fetching the list failed                                               | Error toast with the title `portal.generic.label.error-loading-data` and the text `portal.generic.label.unable-load-triggers`. On the first load, the list area stays empty (neither cards nor empty message); on "Refresh", the cards already on screen stay |
 
 ### CSS
-| Classe                               | Definição |
-| ------------------------------------ | --------- |
+| Class                                | Definition |
+| ------------------------------------ | ---------- |
 | :host                                | display: block;<br>min-height: 100%;<br>background: #FAFAFA; |

@@ -111,7 +111,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 1,
-        type: 1,
+        type: 3,
         referredObjectId: 1,
         param1: '{\n  "to": "+55 11 99999-0000",\n  "message": "Sua OS 12345 está Concluída."\n}',
         webhook: {
@@ -158,7 +158,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 2,
-        type: 1,
+        type: 3,
         referredObjectId: 3,
         param1: '{\n  "id": "12345",\n  "status": "Concluída",\n  "valor": "350.00"\n}',
         webhook: {
@@ -205,7 +205,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 3,
-        type: 1,
+        type: 3,
         referredObjectId: 2,
         param1: '{\n  "to": "cliente@empresa.com",\n  "subject": "Atualização da OS 12345",\n  "body": "Olá, Maria Souza. Sua OS está Concluída."\n}',
         webhook: {
@@ -252,7 +252,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 4,
-        type: 1,
+        type: 3,
         referredObjectId: 4,
         param1: '{\n  "text": "OS 12345 (Equipe Sul) mudou para Concluída. Técnico: João Lima."\n}',
         webhook: {
@@ -299,7 +299,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 5,
-        type: 1,
+        type: 3,
         referredObjectId: 1,
         param1: '{\n  "to": "+55 11 99999-0000",\n  "message": "Sua OS 12345 está Concluída."\n}',
         webhook: {
@@ -346,7 +346,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 6,
-        type: 1,
+        type: 3,
         referredObjectId: 3,
         param1: '{\n  "id": "12345",\n  "status": "Concluída",\n  "valor": "350.00"\n}',
         webhook: {
@@ -393,7 +393,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 7,
-        type: 1,
+        type: 3,
         referredObjectId: 4,
         param1: '{\n  "text": "OS 12345 (Equipe Sul) mudou para Concluída. Técnico: João Lima."\n}',
         webhook: {
@@ -440,7 +440,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 8,
-        type: 1,
+        type: 3,
         referredObjectId: 2,
         param1: '{\n  "to": "cliente@empresa.com",\n  "subject": "Atualização da OS 12345",\n  "body": "Olá, Maria Souza. Sua OS está Concluída."\n}',
         webhook: {
@@ -487,7 +487,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 9,
-        type: 1,
+        type: 3,
         referredObjectId: 1,
         param1: '{\n  "to": "+55 11 99999-0000",\n  "message": "Sua OS 12345 está Concluída."\n}',
         webhook: {
@@ -534,7 +534,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 10,
-        type: 1,
+        type: 3,
         referredObjectId: 3,
         param1: '{\n  "id": "12345",\n  "status": "Concluída",\n  "valor": "350.00"\n}',
         webhook: {
@@ -581,7 +581,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 11,
-        type: 1,
+        type: 3,
         referredObjectId: 2,
         param1: '{\n  "to": "cliente@empresa.com",\n  "subject": "Atualização da OS 12345",\n  "body": "Olá, Maria Souza. Sua OS está Concluída."\n}',
         webhook: {
@@ -628,7 +628,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 12,
-        type: 1,
+        type: 3,
         referredObjectId: 4,
         param1: '{\n  "text": "OS 12345 (Equipe Sul) mudou para Concluída. Técnico: João Lima."\n}',
         webhook: {
@@ -675,7 +675,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 13,
-        type: 1,
+        type: 3,
         referredObjectId: 2,
         param1: '{\n  "to": "cliente@empresa.com",\n  "subject": "Atualização da OS 12345",\n  "body": "Olá, Maria Souza. Sua OS está Concluída."\n}',
         webhook: {
@@ -722,7 +722,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 14,
-        type: 1,
+        type: 3,
         referredObjectId: 4,
         param1: '{\n  "text": "OS 12345 (Equipe Sul) mudou para Concluída. Técnico: João Lima."\n}',
         webhook: {
@@ -769,7 +769,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 15,
-        type: 1,
+        type: 3,
         referredObjectId: 2,
         param1: '{\n  "to": "cliente@empresa.com",\n  "subject": "Atualização da OS 12345",\n  "body": "Olá, Maria Souza. Sua OS está Concluída."\n}',
         webhook: {
@@ -816,7 +816,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 16,
-        type: 1,
+        type: 3,
         referredObjectId: 1,
         param1: '{\n  "to": "+55 11 99999-0000",\n  "message": "Sua OS 12345 está Concluída."\n}',
         webhook: {
@@ -863,7 +863,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 17,
-        type: 1,
+        type: 3,
         referredObjectId: 3,
         param1: '{\n  "id": "12345",\n  "status": "Concluída",\n  "valor": "350.00"\n}',
         webhook: {
@@ -910,7 +910,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 18,
-        type: 1,
+        type: 3,
         referredObjectId: 4,
         param1: '{\n  "text": "OS 12345 (Equipe Sul) mudou para Concluída. Técnico: João Lima."\n}',
         webhook: {
@@ -957,7 +957,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 19,
-        type: 1,
+        type: 3,
         referredObjectId: 1,
         param1: '{\n  "to": "+55 11 99999-0000",\n  "message": "Sua OS 12345 está Concluída."\n}',
         webhook: {
@@ -1004,7 +1004,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 20,
-        type: 1,
+        type: 3,
         referredObjectId: 2,
         param1: '{\n  "to": "cliente@empresa.com",\n  "subject": "Atualização da OS 12345",\n  "body": "Olá, Maria Souza. Sua OS está Concluída."\n}',
         webhook: {
@@ -1051,7 +1051,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 21,
-        type: 1,
+        type: 3,
         referredObjectId: 2,
         param1: '{\n  "to": "cliente@empresa.com",\n  "subject": "Atualização da OS 12345",\n  "body": "Olá, Maria Souza. Sua OS está Concluída."\n}',
         webhook: {
@@ -1098,7 +1098,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 22,
-        type: 1,
+        type: 3,
         referredObjectId: 3,
         param1: '{\n  "id": "12345",\n  "status": "Concluída",\n  "valor": "350.00"\n}',
         webhook: {
@@ -1145,7 +1145,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 23,
-        type: 1,
+        type: 3,
         referredObjectId: 4,
         param1: '{\n  "text": "OS 12345 (Equipe Sul) mudou para Concluída. Técnico: João Lima."\n}',
         webhook: {
@@ -1192,7 +1192,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 24,
-        type: 1,
+        type: 3,
         referredObjectId: 1,
         param1: '{\n  "to": "+55 11 99999-0000",\n  "message": "Sua OS 12345 está Concluída."\n}',
         webhook: {
@@ -1239,7 +1239,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 25,
-        type: 1,
+        type: 3,
         referredObjectId: 3,
         param1: '{\n  "id": "12345",\n  "status": "Concluída",\n  "valor": "350.00"\n}',
         webhook: {
@@ -1286,7 +1286,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 26,
-        type: 1,
+        type: 3,
         referredObjectId: 1,
         param1: '{\n  "to": "+55 11 99999-0000",\n  "message": "Sua OS 12345 está Concluída."\n}',
         webhook: {
@@ -1333,7 +1333,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 27,
-        type: 1,
+        type: 3,
         referredObjectId: 2,
         param1: '{\n  "to": "cliente@empresa.com",\n  "subject": "Atualização da OS 12345",\n  "body": "Olá, Maria Souza. Sua OS está Concluída."\n}',
         webhook: {
@@ -1380,7 +1380,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 28,
-        type: 1,
+        type: 3,
         referredObjectId: 4,
         param1: '{\n  "text": "OS 12345 (Equipe Sul) mudou para Concluída. Técnico: João Lima."\n}',
         webhook: {
@@ -1427,7 +1427,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 29,
-        type: 1,
+        type: 3,
         referredObjectId: 2,
         param1: '{\n  "to": "cliente@empresa.com",\n  "subject": "Atualização da OS 12345",\n  "body": "Olá, Maria Souza. Sua OS está Concluída."\n}',
         webhook: {
@@ -1474,7 +1474,7 @@ export const OBJECT_TRIGGERS_MOCK: ObjectTriggerDTO[] = [
     actions: [
       {
         id: 30,
-        type: 1,
+        type: 3,
         referredObjectId: 4,
         param1: '{\n  "text": "OS 12345 (Equipe Sul) mudou para Concluída. Técnico: João Lima."\n}',
         webhook: {

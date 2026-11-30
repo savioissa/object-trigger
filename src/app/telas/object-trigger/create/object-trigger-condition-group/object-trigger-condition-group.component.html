@@ -1,13 +1,19 @@
-<div class="flex flex-column gap-3" role="group" [attr.aria-labelledby]="uid + '-titulo'">
-  <h3 class="medium m-0" [id]="uid + '-titulo'">{{ titulo }}</h3>
-
+<div class="flex flex-column gap-3">
   @if (condicoes.length) {
     <div class="flex flex-column gap-3">
-      @for (condicao of condicoes.controls; track condicao; let i = $index) {
+      <!-- Pela posição: a condição alterada volta com outro objeto, e o componente não pode ser recriado -->
+      @for (condicao of condicoes; track i; let i = $index) {
         <div class="flex align-items-center gap-3">
-          <app-object-trigger-condition class="flex-1 min-w-0" [condicao]="condicao" [gruposCategoria]="gruposCategoria" />
+          <app-object-trigger-condition
+            class="flex-1 min-w-0"
+            [condition]="condicao"
+            [objectTriggerFields]="objectTriggerFields"
+            [enabled]="enabled"
+            (conditionChange)="aoMudarCondicao(i, $event)"
+            (validityChange)="aoMudarValidade(i, $event)"
+          />
 
-          @if (!somenteLeitura) {
+          @if (enabled) {
             <button
               pButton
               type="button"
@@ -21,7 +27,7 @@
     </div>
   }
 
-  @if (somenteLeitura) {
+  @if (!enabled) {
     @if (!condicoes.length) {
       <p class="description-medium m-0">{{ 'portal.generic.label.no-conditions' | translate }}</p>
     }

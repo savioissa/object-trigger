@@ -8,31 +8,29 @@
         [inputId]="uid + '-tipo'"
         [options]="tiposAcao"
         appendTo="body"
+        (onChange)="aoMudarTipo()"
       >
         <ng-template pTemplate="selectedItem" let-tipo>{{ tagTipoAcao[tipo] | translate }}</ng-template>
         <ng-template pTemplate="item" let-tipo>{{ tagTipoAcao[tipo] | translate }}</ng-template>
       </p-dropdown>
     </div>
 
-    <!-- Valor (webhook cadastrado) -->
-    <div class="col-6 flex flex-column gap-2 min-w-0">
-      <label class="equipment-event-label" [for]="uid + '-webhook'">{{ 'portal.generic.label.value' | translate }}</label>
-      <p-dropdown
-        formControlName="webhookId"
-        [inputId]="uid + '-webhook'"
-        [options]="webhooks"
-        optionLabel="nome"
-        optionValue="id"
-        [filter]="true"
-        filterBy="nome"
-        appendTo="body"
-        [placeholder]="'portal.generic.placeholder.select-webhook' | translate"
-        (onChange)="aoMudarWebhook()"
-      />
-    </div>
+    <!-- Valor (webhook cadastrado), só em "Chamar webhook"; o rótulo não é associado ao select, como na Categoria -->
+    @if (chamaWebhook) {
+      <div class="col-6 flex flex-column gap-2 min-w-0">
+        <span class="equipment-event-label">{{ 'portal.generic.label.value' | translate }}</span>
+        <app-object-trigger-webhook-fk
+          [webhooks]="webhooks"
+          [selectedWebhookId]="form.controls.webhookId.value ?? undefined"
+          [enabled]="enabled"
+          (webhookSelected)="aoEscolherWebhook($event)"
+          (cleared)="aoLimparWebhook()"
+        />
+      </div>
+    }
   </div>
 
-  @if (webhook; as wh) {
+  @if (chamaWebhook && webhook; as wh) {
     <div class="flex flex-column gap-3 mt-3 pt-3 border-top-1 surface-border">
       <div class="flex flex-column align-items-start gap-1 min-w-0">
         <span class="card-label">{{ 'portal.generic.label.url' | translate }}</span>
@@ -54,7 +52,7 @@
         <app-object-trigger-json-editor
           formControlName="corpo"
           [inputId]="uid + '-corpo'"
-          [invalido]="exibirErro(form.controls.corpo)"
+          [invalid]="exibirErro(form.controls.corpo)"
           [describedBy]="exibirErro(form.controls.corpo) ? uid + '-corpo-erro' : undefined"
         />
         @if (exibirErro(form.controls.corpo)) {

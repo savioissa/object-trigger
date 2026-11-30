@@ -6,7 +6,7 @@ import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { finalize, forkJoin, map } from 'rxjs';
 
-import { GrupoCategoria, Webhook } from '../../object-trigger.model';
+import { CategoriaCondicao, Webhook } from '../../object-trigger.model';
 import { criarObjectTriggerForm, paraObjectTrigger, podeCriar } from '../../object-trigger-form.factory';
 import { ObjectTriggerService } from '../../object-trigger.service';
 import { deCamposDTO, deWebhookDTO, paraObjectTriggerDTO } from '../../object-trigger.conversao';
@@ -33,7 +33,7 @@ export class ObjectTriggerCreateComponent implements OnInit {
   protected carregando = true;
   protected salvando = false;
 
-  protected categorias: GrupoCategoria[] = [];
+  protected categorias: CategoriaCondicao[] = [];
   protected webhooks: Webhook[] = [];
 
   protected get podeCriar(): boolean {

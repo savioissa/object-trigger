@@ -15,7 +15,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 })
 export class ObjectTriggerJsonEditorComponent implements ControlValueAccessor {
   @Input() inputId?: string;
-  @Input() invalido = false;
+  /** O pai indica erro: borda vermelha e aria-invalid. */
+  @Input() invalid = false;
   @Input() rows = 6;
   @Input() describedBy?: string;
 

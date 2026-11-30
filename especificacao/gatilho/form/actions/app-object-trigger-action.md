@@ -1,96 +1,110 @@
 # app-object-trigger-action
 
-### Aplicação
-Card de uma ação do gatilho, ou seja, o que acontece quando as condições são atendidas.
-Hoje a única ação possível é chamar um webhook: o usuário escolhe um webhook cadastrado,
-confere a URL, a descrição e o método dele e ajusta o corpo da requisição. É usado por
-`app-object-trigger-action-group`, uma vez para cada ação. O botão de remover a ação não faz
-parte deste componente: fica no grupo, ao lado do card.
+### Purpose
+Card for one of the trigger's actions, that is, what happens when the conditions are met.
+There are two action types: "Call webhook", where the user picks a registered webhook, checks
+its URL, description and method and adjusts the request body; and "Close event", which has no
+field other than Type. It is used by `app-object-trigger-action-group`, once per action. The
+button that removes the action is not part of this component: it lives in the group, next to
+the card.
 
-### Componentização
-| Componente                | Tipo    | Onde é usado                                                                    |
-| ------------------------- | ------- | ------------------------------------------------------------------------------- |
-| `app-object-trigger-json-editor` | Interno | Corpo da requisição, quando há webhook escolhido (`app-object-trigger-json-editor.md`) |
-| `p-dropdown`              | Externo | Campos "Tipo" e "Valor"                                                         |
+### Components
+| Component | Type | Where it is used |
+| :---- | :---- | :---- |
+| `app-object-trigger-webhook-fk` | Internal | Value field, the webhook choice (`app-object-trigger-webhook-fk.md`) |
+| `app-object-trigger-json-editor` | Internal | Request body, when a webhook is selected (`app-object-trigger-json-editor.md`) |
+| `p-dropdown` | External | Type field (options in the enum `ObjectTriggerActionType.md`) |
 
-### Entradas e saídas
-| Nome       | Tipo    | Descrição |
-| ---------- | ------- | --------- |
-| `form`     | Entrada | A ação a exibir e editar. Em somente leitura, chega com os campos desabilitados. |
-| `webhooks` | Entrada | Webhooks cadastrados, para as opções do campo Webhook. |
+### Inputs
 
-### Elementos
+| Name | Type | Description |
+| :---- | :---- | :---- |
+| `action` | ObjectTriggerActionDTO | Action to show and edit |
+| `webhooks` | WebhookDTO\[\] | Registered webhooks, for the Value field options and the details of the selected webhook |
+| `enabled` | Boolean (default=true) | Controls whether the action can be edited |
 
-#### Rótulo "Tipo"
+### Outputs
+
+| Name | Type | Description |
+| :---- | :---- | :---- |
+| `actionChange` | Event\<ObjectTriggerActionDTO\> | Fired on every change, with the whole action |
+| `validityChange` | Event\<Boolean\> | Fired when the action goes from valid to invalid, or the other way around |
+
+### Elements
+
+#### "Type" label
 - **Tag:** `portal.generic.label.type`
-- **CSS:** `equipment-event-label`; associado ao campo Tipo.
+- **CSS:** `equipment-event-label`; associated with the Type field.
 
-#### Campo Tipo
-- **Componente:** `p-dropdown`
-- **CSS:** — (visual padrão do PrimeNG)
-- **Regras:** tem uma única opção, "Chamar webhook" (`portal.generic.label.get-webhook`), que
-  já vem selecionada; o texto selecionado e o da lista usam a mesma tag.
-- **Origem do dado:** `ObjectTriggerDTO.actions[].type`
+#### Type field
+- **Component:** `p-dropdown`
+- **CSS:** — (default PrimeNG look)
+- **Behavior:** when the type changes, the webhook and the request body are cleared. In
+  "Close event", the Value field, the details block and the body disappear; when switching
+  back to "Call webhook", the Value field reappears empty.
+- **Rules:** the options, their order, their tags and which ones appear on screen are in the
+  enum `ObjectTriggerActionType` (`ObjectTriggerActionType.md`): "Call webhook" and "Close
+  event", in that order. A new action starts as "Call webhook"; the selected text and the
+  list text use the same tag.
+- **Data source:** `ObjectTriggerActionDTO.type` (enum `ObjectTriggerActionType`)
 
-#### Rótulo "Valor"
-- **Tag:** `portal.generic.label.value`
-- **CSS:** `equipment-event-label`; associado ao campo Webhook.
+#### Value
+- **Component:** `app-object-trigger-webhook-fk` (`app-object-trigger-webhook-fk.md`), which receives
+  the webhooks (`webhooks`), the id of the action's webhook (`selectedWebhookId`) and `enabled`.
+- **Label:** `portal.generic.label.value`
+- **CSS:** `equipment-event-label` on the label; the label is not associated with the select,
+  as in the condition's Category.
+- **Behavior:**
+  - when the user picks a webhook (`webhookSelected` output), the details block appears and
+    the request body is replaced with that webhook's template body, without warning, even if
+    the user has already edited the body;
+  - when the user clears the webhook (`cleared` output), the action goes back to the No
+    webhook state: the details block disappears and the body is erased.
+- **Rules:** only shown for the "Call webhook" type. Optional: with no webhook selected, the
+  action does not block the "Create" button and is not saved (see
+  `../../create/app-object-trigger-create.md` › "Create" button and
+  `../../home/app-object-trigger-home.md` › "Save" button). A "Close event" action has no
+  webhook and is always saved.
+- **Data source:** `ObjectTriggerActionDTO.referredObjectId` (webhook id); in a saved action,
+  the full webhook comes in `ObjectTriggerActionDTO.webhook`.
 
-#### Campo Webhook
-- **Tag:** `portal.generic.placeholder.select-webhook` (placeholder)
-- **Componente:** `p-dropdown`, com busca
-- **CSS:** — (visual padrão do PrimeNG)
-- **Comportamento:** ao abrir, exibe os webhooks pelo nome, com um campo de busca no topo
-  da lista que filtra pelo nome; sem resultado na busca, ou sem nenhum webhook disponível, a
-  lista mostra `portal.generic.results-not-found`. Ao escolher um webhook, o bloco de detalhes aparece e o corpo da
-  requisição é substituído pelo corpo modelo desse webhook, sem aviso, mesmo que o usuário
-  já tenha editado o corpo.
-- **Regras:** opcional. Sem webhook escolhido, a ação não bloqueia o botão "Criar" e não é
-  salva (ver `../../create/app-object-trigger-create.md` › Botão "Criar" e
-  `../../home/app-object-trigger-home.md` › Botão "Salvar").
-- **Origem do dado:** opções em `WebhookDTO[]`; valor escolhido em
-  `ObjectTriggerDTO.actions[].referredObjectId`; nome do webhook em
-  `WebhookDTO[].description` (em uma ação salva,
-  `ObjectTriggerDTO.actions[].webhook.description`). O DTO não tem atributo de nome: o nome é
-  `description` e a descrição é `notes` (⚠ P28).
+#### Webhook details block
+- **CSS:** `flex flex-column gap-3 mt-3 pt-3 border-top-1 surface-border` (PrimeFlex); separated
+  from the fields above by a line in the theme border color.
+- **Rules:** only shown for the "Call webhook" type, when a webhook is selected; contains, in
+  this order, URL, Description, Method and Request body.
 
-#### Bloco de detalhes do webhook
-- **CSS:** `flex flex-column gap-3 mt-3 pt-3 border-top-1 surface-border` (PrimeFlex); separado
-  dos campos de cima por uma linha na cor de borda do tema.
-- **Regras:** só aparece quando há um webhook escolhido; contém, nesta ordem, URL,
-  Descrição, Método e Corpo da requisição.
-
-#### Rótulo "URL"
+#### "URL" label
 - **Tag:** `portal.generic.label.url`
 - **CSS:** `card-label`
 
-#### URL do webhook
+#### Webhook URL
 - **CSS:** `max-w-full overflow-hidden text-overflow-ellipsis white-space-nowrap` (PrimeFlex)
-  e `.acao__url`; fonte monoespaçada; truncada com reticências em uma linha.
-- **Origem do dado:** `WebhookDTO[].path`
+  and `.acao__url`; monospaced font; truncated with an ellipsis on one line.
+- **Data source:** `WebhookDTO.path`
 
-#### Rótulo "Descrição"
+#### "Description" label
 - **Tag:** `iclass.generic.label.description`
 - **CSS:** `card-label`
 
-#### Descrição do webhook
+#### Webhook description
 - **CSS:** `card-input`; `max-w-full overflow-hidden text-overflow-ellipsis
-  white-space-nowrap` (PrimeFlex); truncada com reticências em uma linha.
-- **Origem do dado:** `WebhookDTO[].notes` (o nome do webhook fica em `description`; ⚠ P28)
+  white-space-nowrap` (PrimeFlex); truncated with an ellipsis on one line.
+- **Data source:** `WebhookDTO.notes` (the webhook name is in `description`; ⚠ P28)
 
-#### Rótulo "Método"
+#### "Method" label
 - **Tag:** `portal.generic.label.method`
 - **CSS:** `card-label`
 
-#### Selo do método
+#### Method badge
 - **CSS:** `inline-flex align-items-center px-2 border-1 border-round-sm` (PrimeFlex),
-  `.metodo` e `.metodo--<método em minúsculas>`; texto em maiúsculas, monoespaçado.
-- **Regras:** a cor depende do método: GET azul (`.metodo--get`), POST verde
-  (`.metodo--post`), PUT amarelo (`.metodo--put`), PATCH roxo (`.metodo--patch`) e DELETE
-  vermelho (`.metodo--delete`).
-- **Origem do dado:** `WebhookDTO[].method` (enum `WebhookMethod`)
+  `.metodo` and `.metodo--<method in lowercase>`; uppercase, monospaced text.
+- **Rules:** the color depends on the method: GET blue (`.metodo--get`), POST green
+  (`.metodo--post`), PUT yellow (`.metodo--put`), PATCH purple (`.metodo--patch`) and DELETE
+  red (`.metodo--delete`).
+- **Data source:** `WebhookDTO.method` (enum `WebhookMethod`)
 
-| Enum | Valor  |
+| Enum | Value  |
 | ---- | ------ |
 | 1    | GET    |
 | 2    | POST   |
@@ -98,52 +112,67 @@ parte deste componente: fica no grupo, ao lado do card.
 | 4    | DELETE |
 | 5    | PATCH  |
 
-#### Rótulo "Corpo da requisição (JSON)"
+#### "Request body (JSON)" label
 - **Tag:** `portal.generic.label.request-body-json`
-- **CSS:** `t-label-field`; associado ao campo Corpo da requisição.
+- **CSS:** `t-label-field`; associated with the Request body field.
 
-#### Corpo da requisição
-- **Componente:** `app-object-trigger-json-editor`
-- **Regras:** sem webhook escolhido, não aparece; ao escolher um webhook, recebe o corpo
-  modelo dele (ver Campo Webhook › Comportamento).
+#### Request body
+- **Component:** `app-object-trigger-json-editor`, which receives the label id (`inputId`), the
+  error flag (`invalid`) and the error message id (`describedBy`).
+- **Rules:** with no webhook selected, it is not shown; when a webhook is picked, it receives
+  that webhook's template body (see Value › Behavior). With a webhook, it is required and must
+  be valid JSON.
+- **Data source:** `ObjectTriggerActionDTO.param1` (the use of `param1` per type is not
+  documented in the API; the prototype stores the body here)
 
-
-#### Mensagem de erro do corpo
-- **Tag:** `portal.generic.label.required-field` (corpo vazio) ou
-  `portal.generic.label.invalid-json` (JSON inválido)
+#### Body error message
+- **Tag:** `portal.generic.label.required-field` (empty body) or
+  `portal.generic.label.invalid-json` (invalid JSON)
 - **CSS:** `caption restrictions-header-error m-0`
-- **Regras:** só aparece depois que o usuário sai do campo com erro; some assim que o corpo
-  fica válido; descreve o campo para leitores de tela.
+- **Rules:** only shown after the user leaves the field with an error; disappears as soon as
+  the body becomes valid; describes the field for screen readers.
 
 ### Layout
-O card (`div-filter`, com `flex flex-column`, PrimeFlex) ocupa toda a largura que o grupo der
-a ele e é organizado em uma coluna:
+The card (`div-filter`, with `flex flex-column`, PrimeFlex) takes the full width the group
+gives it and is organized as a column:
 
-1. **Seleção (topo, grade de 12 colunas `grid`, PrimeFlex; 1rem entre as colunas):** Tipo
-   em `col-6` e Valor em `col-6` (6 de 12 cada); cada um é também uma coluna `flex
-   flex-column gap-2 min-w-0` (PrimeFlex): rótulo em cima e campo embaixo.
-2. **Detalhes (abaixo, só com webhook escolhido):** URL, Descrição, Método e Corpo da
-   requisição empilhados, com 1rem entre eles. URL, Descrição e Método são pares de
-   rótulo em cima e valor embaixo, do tamanho do conteúdo (`flex flex-column
-   align-items-start gap-1 min-w-0`, PrimeFlex). O corpo, seu rótulo e a mensagem de erro
-   formam uma coluna `flex flex-column gap-2 min-w-0` (PrimeFlex).
+1. **Selection (top, 12-column grid `grid`, PrimeFlex; 1rem between columns):** Type
+   in `col-6` and Value (label and `app-object-trigger-webhook-fk`) in `col-6` (6 of 12 each);
+   each one is also a `flex flex-column gap-2 min-w-0` column (PrimeFlex): label on top and
+   field below. In "Close event", only Type, in `col-6`; the other half stays empty.
+2. **Details (below, only in "Call webhook" with a webhook selected):** URL, Description, Method and Request
+   body stacked, with 1rem between them. URL, Description and Method are pairs of
+   label on top and value below, sized to their content (`flex flex-column
+   align-items-start gap-1 min-w-0`, PrimeFlex). The body, its label and the error message
+   form a `flex flex-column gap-2 min-w-0` column (PrimeFlex).
 
-### Estados
-| Estado         | Quando                                                     | O que deve ser exibido                                                                            |
+### States
+| State          | When                                                       | What is shown                                                                                     |
 | -------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Sem webhook    | Nenhum webhook escolhido                                   | Só Tipo e Valor, com o placeholder `portal.generic.placeholder.select-webhook`                    |
-| Com webhook    | Um webhook escolhido                                       | Tipo, Valor e o bloco de detalhes com o corpo modelo                                              |
-| Corpo inválido | Com webhook, o corpo está vazio ou não é JSON válido e o usuário já saiu do campo | Editor no estado Inválido e a mensagem de erro do corpo                     |
-| Somente leitura | Página do gatilho fora do modo de edição | Tipo e Valor desabilitados, com a aparência padrão do PrimeNG (opacidade de 60%); corpo da requisição no estado Desabilitado de `app-object-trigger-json-editor` |
+| No webhook     | New action, or webhook cleared, in the "Call webhook" type | Only Type and Value, with the placeholder `portal.generic.placeholder.select-webhook`             |
+| Close event    | Type "Close event"                                         | Only Type, with `iclass.generic.label.close-event`; no Value, details or body                     |
+| With webhook   | A webhook is selected                                      | Type, Value and the details block with the template body                                          |
+| Invalid body   | With a webhook, the body is empty or not valid JSON and the user has already left the field | Editor in the Invalid state and the body error message                  |
+| Read-only      | `enabled` = false (trigger page outside edit mode)         | Type and Value disabled, with the default PrimeNG look (60% opacity); request body in the Disabled state of `app-object-trigger-json-editor` |
 
-### Comportamentos
-- **Dado** uma ação com webhook e o corpo editado pelo usuário, **quando** o usuário escolhe
-  outro webhook, **então** URL, descrição e método passam a ser os do novo webhook e o corpo
-  é substituído pelo corpo modelo dele, sem aviso.
+### Behaviors
+- **Given** an action with a webhook and a body edited by the user, **when** the user picks
+  another webhook, **then** URL, description and method become those of the new webhook and
+  the body is replaced with its template body, without warning.
+- **Given** an action with a webhook, **when** the user clears the webhook, **then** the
+  action goes back to the No webhook state: details and body disappear.
+- **Given** a "Call webhook" action, with or without a webhook, **when** the user changes Type
+  to "Close event", **then** the webhook and body are cleared and disappear along with the
+  Value field and the details; the action becomes valid.
+- **Given** the action in edit mode, **when** any field changes, **then** the component emits
+  `actionChange` with the whole action; if the action went from valid to invalid, or the
+  other way around, it also emits `validityChange`. It is valid in the "Close event" type; in
+  the "Call webhook" type, when it has no webhook, or when it has a webhook and the body is
+  valid JSON.
 
 ### CSS
-| Classe                          | Definição |
-| ------------------------------- | --------- |
+| Class                           | Definition |
+| ------------------------------- | ---------- |
 | :host                           | display: block; |
 | .acao__url                      | font: 400 13px/20px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;<br>color: #1F2937; |
 | .metodo                         | height: 22px;<br>font: 600 11px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;<br>letter-spacing: 0.02em; |

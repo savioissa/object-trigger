@@ -1,4 +1,4 @@
-@if (carregando) {
+@if (loading) {
   <div aria-busy="true">
     <div class="page-content pb-7" aria-hidden="true">
       <div class="grid">
@@ -93,18 +93,27 @@
         <p class="description-medium m-0">{{ 'portal.generic.label.conditions-set-trigger-execution' | translate }}</p>
       </div>
 
-      <app-object-trigger-condition-group
-        [titulo]="'portal.generic.label.all-conditions-satisfied' | translate"
-        [condicoes]="form.controls.todas"
-        [gruposCategoria]="categorias"
-        [somenteLeitura]="somenteLeitura"
-      />
-      <app-object-trigger-condition-group
-        [titulo]="'portal.generic.label.any-condition-satisfied' | translate"
-        [condicoes]="form.controls.qualquer"
-        [gruposCategoria]="categorias"
-        [somenteLeitura]="somenteLeitura"
-      />
+      <!-- O tipo de cada condição vem do bloco em que está: "Todas" (AND) ou "Qualquer" (OR) -->
+      <div class="flex flex-column gap-3" role="group" [attr.aria-labelledby]="uid + '-todas-titulo'">
+        <h3 class="medium m-0" [id]="uid + '-todas-titulo'">{{ tagTipoCondicao.AND | translate }}</h3>
+        <app-object-trigger-condition-group
+          [conditions]="form.controls.todas.value"
+          [objectTriggerFields]="objectTriggerFields"
+          [enabled]="enabled"
+          (conditionsChange)="aoMudarLista(form.controls.todas, $event)"
+          (validityChange)="aoMudarValidade(form.controls.todas, $event)"
+        />
+      </div>
+      <div class="flex flex-column gap-3" role="group" [attr.aria-labelledby]="uid + '-qualquer-titulo'">
+        <h3 class="medium m-0" [id]="uid + '-qualquer-titulo'">{{ tagTipoCondicao.OR | translate }}</h3>
+        <app-object-trigger-condition-group
+          [conditions]="form.controls.qualquer.value"
+          [objectTriggerFields]="objectTriggerFields"
+          [enabled]="enabled"
+          (conditionsChange)="aoMudarLista(form.controls.qualquer, $event)"
+          (validityChange)="aoMudarValidade(form.controls.qualquer, $event)"
+        />
+      </div>
     </section>
 
     <div class="summary-divider"></div>
@@ -117,9 +126,11 @@
       </div>
 
       <app-object-trigger-action-group
-        [acoes]="form.controls.acoes"
+        [actions]="form.controls.acoes.value"
         [webhooks]="webhooks"
-        [somenteLeitura]="somenteLeitura"
+        [enabled]="enabled"
+        (actionsChange)="aoMudarLista(form.controls.acoes, $event)"
+        (validityChange)="aoMudarValidade(form.controls.acoes, $event)"
       />
     </section>
   </div>

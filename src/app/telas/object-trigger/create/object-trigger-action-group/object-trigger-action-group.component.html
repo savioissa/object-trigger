@@ -1,9 +1,17 @@
 <div class="flex flex-column gap-3">
-  @for (acao of acoes.controls; track acao; let i = $index) {
+  <!-- Pela posição: a ação alterada volta com outro objeto, e o componente não pode ser recriado -->
+  @for (acao of acoes; track i; let i = $index) {
     <div class="flex align-items-center gap-3">
-      <app-object-trigger-action class="flex-1 min-w-0" [form]="acao" [webhooks]="webhooks" />
+      <app-object-trigger-action
+        class="flex-1 min-w-0"
+        [action]="acao"
+        [webhooks]="webhooks"
+        [enabled]="enabled"
+        (actionChange)="aoMudarAcao(i, $event)"
+        (validityChange)="aoMudarValidade(i, $event)"
+      />
 
-      @if (!somenteLeitura) {
+      @if (enabled) {
         <button
           pButton
           type="button"
@@ -15,7 +23,7 @@
     </div>
   }
 
-  @if (somenteLeitura) {
+  @if (!enabled) {
     @if (!acoes.length) {
       <p class="description-medium m-0">{{ 'portal.generic.label.no-actions' | translate }}</p>
     }

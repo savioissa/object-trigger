@@ -9,7 +9,7 @@ const categorias = () => deCamposDTO(OBJECT_TRIGGER_FIELDS_MOCK);
 const gatilho = (indice: number) => deObjectTriggerDTO(OBJECT_TRIGGERS_MOCK[indice]);
 const webhooks = () => WEBHOOKS_MOCK.map(deWebhookDTO);
 
-const opcoes = { categorias: categorias(), webhooks: webhooks() };
+const opcoes = { objectTriggerFields: categorias(), webhooks: webhooks() };
 
 function preenchido(somenteLeitura: boolean) {
   const form = criarObjectTriggerForm();
@@ -21,17 +21,17 @@ function preenchido(somenteLeitura: boolean) {
 export default ajustar(ObjectTriggerFormComponent, {
   estados: {
     'Vazio': { descricao: 'Como na página de criação.', inputs: () => ({ ...opcoes, form: criarObjectTriggerForm() }) },
-    'Somente leitura': { inputs: () => ({ ...opcoes, form: preenchido(true), somenteLeitura: true }) },
+    'Somente leitura': { inputs: () => ({ ...opcoes, form: preenchido(true), enabled: false }) },
     'Somente leitura, blocos vazios': {
       descricao: 'Bloco e seção sem itens mostram "Nenhuma condição" e "Nenhuma ação".',
       inputs: () => {
         const form = criarObjectTriggerForm();
         preencherObjectTriggerForm(form, { ...gatilho(0), acoes: [] });
         definirSomenteLeitura(form, true);
-        return { ...opcoes, form, somenteLeitura: true };
+        return { ...opcoes, form, enabled: false };
       }
     },
     'Em edição': { inputs: () => ({ ...opcoes, form: preenchido(false) }) },
-    'Carregando': { inputs: () => ({ ...opcoes, form: criarObjectTriggerForm(), carregando: true }) }
+    'Carregando': { inputs: () => ({ ...opcoes, form: criarObjectTriggerForm(), loading: true }) }
   }
 });

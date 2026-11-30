@@ -14,6 +14,7 @@
     "generic": {
       "label": {
         "between": "Entre",
+        "close-event": "Encerrar Evento",
         "description": "Descrição",
         "discard-changes": "Descartar alterações",
         "from": "De",

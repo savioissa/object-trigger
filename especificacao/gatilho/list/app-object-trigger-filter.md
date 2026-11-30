@@ -1,106 +1,106 @@
 # app-object-trigger-filter
 
-### Aplicação
-Painel de filtro da lista de gatilhos. Permite ao usuário restringir os gatilhos exibidos
-pela descrição e pelo status. Cada filtro preenchido vira um chip em "Filtros
-selecionados"; preencher não aplica o filtro: ele só passa a valer na lista quando o usuário
-clica em "Atualizar" (ver `../README.md` › Lista › Fluxo entre os componentes). Remover um chip ou "Limpar
-Filtros" aplica na hora.
+### Purpose
+Filter panel of the trigger list. Lets the user narrow the triggers shown by description
+and by status. Each filled-in filter becomes a chip in "Selected filters"; filling in does
+not apply the filter: it only takes effect on the list when the user clicks "Refresh" (see
+`../README.md` › List › Component flow). Removing a chip or "Clean
+Filters" applies right away.
 
-### Componentização
-| Componente   | Tipo    | Onde é usado |
-| ------------ | ------- | ------------ |
-| `pInputText` | Externo | Campo Descrição |
-| `p-dropdown` | Externo | Campo Status |
-| `p-chip`     | Externo | Um chip por filtro preenchido, em "Filtros selecionados" |
-| `p-button`   | Externo | Botão "Limpar Filtros" |
+### Components
+| Component    | Type     | Where it is used |
+| ------------ | -------- | ---------------- |
+| `pInputText` | External | Description field |
+| `p-dropdown` | External | Status field |
+| `p-chip`     | External | One chip per filled-in filter, in "Selected filters" |
+| `p-button`   | External | "Clean Filters" button |
 
-### Elementos
+### Elements
 
-#### Rótulo "Descrição"
+#### "Description" label
 - **Tag:** `iclass.generic.label.description`
-- **CSS:** `filter-panel__label`; associado ao campo Descrição.
+- **CSS:** `filter-panel__label`; associated with the Description field.
 
-#### Campo Descrição
+#### Description field
 - **Tag:** `portal.generic.placeholder.search` (placeholder)
-- **Componente:** `pInputText`
+- **Component:** `pInputText`
 - **CSS:** `filter-panel__input w-full`
-- **Comportamento:** a cada caractere digitado, o chip de Descrição é criado ou atualizado;
-  o filtro não é aplicado.
-- **Regras:** busca por "contém", sem diferenciar maiúsculas e minúsculas nem acentos;
-  espaços nas pontas são ignorados; vazio (ou só espaços), não gera chip.
-- **Filtro:** `description`
+- **Behavior:** on each typed character, the Description chip is created or updated;
+  the filter is not applied.
+- **Rules:** "contains" search, ignoring upper/lower case and accents;
+  leading and trailing spaces are ignored; empty (or only spaces), no chip.
+- **Filter:** `description`
 
-#### Rótulo "Status"
+#### "Status" label
 - **Tag:** `portal.generic.label.status`
-- **CSS:** `filter-panel__label`; associado ao campo Status.
+- **CSS:** `filter-panel__label`; associated with the Status field.
 
-#### Campo Status
+#### Status field
 - **Tag:** `portal.generic.label.select` (placeholder)
-- **Componente:** `p-dropdown`, com o botão de limpar
-- **CSS:** `filter-panel__operator` no `p-dropdown` e, no painel da lista,
+- **Component:** `p-dropdown`, with the clear button
+- **CSS:** `filter-panel__operator` on the `p-dropdown` and, on the list panel,
   `filter-panel__operator-panel`
-- **Comportamento:** ao escolher uma opção, o chip de Status é criado ou atualizado; ao limpar
-  (ícone de limpar do dropdown), o chip some. Em nenhum dos casos o filtro é aplicado.
-- **Regras:** opções "Em edição" (`portal.generic.label.in-edit`), "Ativo"
-  (`portal.generic.label.active`) e "Inativo" (`portal.generic.label.inactive`), nessa
-  ordem (a do enum `ObjectTriggerStatus`); começa vazio (todos os status); o texto selecionado e o da lista usam a
-  mesma tag.
-- **Filtro:** `status`
+- **Behavior:** on choosing an option, the Status chip is created or updated; on clearing
+  (the dropdown's clear icon), the chip disappears. In neither case is the filter applied.
+- **Rules:** options "Editing" (`portal.generic.label.in-edit`), "Active"
+  (`portal.generic.label.active`) and "Inactive" (`portal.generic.label.inactive`), in that
+  order (the `ObjectTriggerStatus` enum order); starts empty (all statuses); the selected text and the list text use the
+  same tag.
+- **Filter:** `status`
 
-#### Rótulo "Filtros selecionados"
+#### "Selected filters" label
 - **Tag:** `portal.generic.label.selected-filters`
 - **CSS:** `filter-label`
-- **Regras:** só aparece com ao menos um filtro preenchido.
+- **Rules:** only shown with at least one filled-in filter.
 
-#### Chip de filtro
-- **Componente:** `p-chip`, removível, um por filtro preenchido, na ordem dos campos
-  (Descrição, depois Status)
-- **Ícone:** `pi pi-times-circle` (remover)
+#### Filter chip
+- **Component:** `p-chip`, removable, one per filled-in filter, in field order
+  (Description, then Status)
+- **Icon:** `pi pi-times-circle` (remove)
 - **CSS:** `chips-container`
-- **Comportamento:** ao clicar no ícone de remover, o campo correspondente é esvaziado e o
-  filtro é aplicado na hora, com o que continua preenchido nos outros campos (ver Fluxo no
-  `../README.md` › Lista).
-- **Regras:** o texto é "<nome do filtro>: <valor>", com o nome pela tag do rótulo do campo
-  (`iclass.generic.label.description` ou `portal.generic.label.status`) e o valor como foi
-  digitado (Descrição, sem espaços nas pontas) ou pela tag da opção (Status, ex.:
-  "Status: Ativo").
+- **Behavior:** on clicking the remove icon, the matching field is emptied and the
+  filter is applied right away, with what is still filled in on the other fields (see the flow in
+  `../README.md` › List).
+- **Rules:** the text is "<filter name>: <value>", with the name from the field's label tag
+  (`iclass.generic.label.description` or `portal.generic.label.status`) and the value as
+  typed (Description, without leading and trailing spaces) or from the option's tag (Status, e.g.:
+  "Status: Active").
 
-#### Botão "Limpar Filtros"
+#### "Clean Filters" button
 - **Tag:** `portal.generic.label.clean-filters`
-- **Componente:** `p-button`
-- **CSS:** `customer-portal-button-negative`; `flex-shrink-0` (PrimeFlex); texto vermelho,
-  sem fundo nem borda.
-- **Comportamento:** ao clicar, esvazia todos os campos, remove todos os chips e aplica na
-  hora (a lista volta a mostrar todos os gatilhos; ver `../README.md` › Lista › Fluxo entre os componentes).
-- **Regras:** só aparece com ao menos um filtro preenchido.
+- **Component:** `p-button`
+- **CSS:** `customer-portal-button-negative`; `flex-shrink-0` (PrimeFlex); red text,
+  no background and no border.
+- **Behavior:** on click, empties all fields, removes all chips and applies right
+  away (the list shows all triggers again; see `../README.md` › List › Component flow).
+- **Rules:** only shown with at least one filled-in filter.
 
 ### Layout
-Painel com fundo cinza-claro (`div-filter`) e, dentro dele, uma grade em que os campos
-dividem a largura disponível em partes iguais. Com os dois filtros atuais, cada um ocupa
-metade (`grid` com `col-6` em cada campo, PrimeFlex): Descrição à esquerda e Status à
-direita, sem coluna vazia. Cada campo é uma coluna
-com 4px entre o rótulo, em cima, e o campo, embaixo (`flex flex-column gap-1`, PrimeFlex).
+Panel with a light-gray background (`div-filter`) and, inside it, a grid in which the fields
+split the available width into equal parts. With the two current filters, each one takes
+half (`grid` with `col-6` on each field, PrimeFlex): Description on the left and Status on the
+right, with no empty column. Each field is a column
+with 4px between the label, on top, and the field, below (`flex flex-column gap-1`, PrimeFlex).
 
-Abaixo dos campos, com 8px de distância (`flex flex-column gap-2`), fica a linha de "Filtros
-selecionados" (`flex align-items-center justify-content-between gap-3`, PrimeFlex): à
-esquerda, o rótulo seguido dos chips, com 8px entre eles e quebrando linha se não couberem
-(`flex align-items-center flex-wrap gap-2 min-w-0`); à direita, o botão "Limpar Filtros".
-Com o painel fechado e algum filtro preenchido, o painel mostra só essa linha, sem os
-campos.
+Below the fields, 8px away (`flex flex-column gap-2`), sits the "Selected
+filters" row (`flex align-items-center justify-content-between gap-3`, PrimeFlex): on the
+left, the label followed by the chips, with 8px between them and wrapping if they do not fit
+(`flex align-items-center flex-wrap gap-2 min-w-0`); on the right, the "Clean Filters" button.
+With the panel closed and some filter filled in, the panel shows only that row, without the
+fields.
 
-### Estados
-| Estado           | Quando                                                  | O que deve ser exibido |
-| ---------------- | ------------------------------------------------------- | ---------------------- |
-| Fechado                     | Estado inicial, ou o usuário fechou o painel, sem filtro preenchido | Painel oculto |
-| Aberto                      | O usuário abriu o painel, sem filtro preenchido          | Campos Descrição e Status vazios; sem a linha de "Filtros selecionados" |
-| Com filtros selecionados    | Painel aberto e Descrição ou Status preenchido           | Campos preenchidos e, abaixo, a linha de "Filtros selecionados" com um chip por filtro e o botão "Limpar Filtros" |
-| Fechado, com filtros        | Painel fechado e Descrição ou Status preenchido          | Só a linha de "Filtros selecionados", com os chips e o botão "Limpar Filtros" |
-| Preenchido, não aplicado    | O usuário preencheu ou mudou um filtro e ainda não clicou em "Atualizar" | Os chips já mostram o novo valor; a lista continua com o filtro anterior até o "Atualizar" |
+### States
+| State                       | When                                                     | What is shown |
+| --------------------------- | -------------------------------------------------------- | ------------- |
+| Closed                      | Initial state, or the user closed the panel, with no filter filled in | Panel hidden |
+| Open                        | The user opened the panel, with no filter filled in       | Empty Description and Status fields; no "Selected filters" row |
+| With selected filters       | Panel open and Description or Status filled in            | Filled-in fields and, below them, the "Selected filters" row with one chip per filter and the "Clean Filters" button |
+| Closed, with filters        | Panel closed and Description or Status filled in          | Only the "Selected filters" row, with the chips and the "Clean Filters" button |
+| Filled in, not applied      | The user filled in or changed a filter and has not clicked "Refresh" yet | The chips already show the new value; the list keeps the previous filter until "Refresh" |
 
-### Comportamentos
-- **Dado** um filtro preenchido, **quando** o usuário fecha o painel, **então** os campos
-  somem, mas a linha de "Filtros selecionados" continua visível, com os chips.
+### Behaviors
+- **Given** a filled-in filter, **when** the user closes the panel, **then** the fields
+  disappear, but the "Selected filters" row stays visible, with the chips.
 
 ### CSS
-— (não se aplica: só classes globais e do PrimeFlex)
+— (not applicable: only global and PrimeFlex classes)

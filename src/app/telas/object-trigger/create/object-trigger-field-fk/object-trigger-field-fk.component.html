@@ -1,0 +1,12 @@
+<div class="flex flex-column gap-2 min-w-0">
+  <p-dropdown
+    [options]="opcoes"
+    [ngModel]="selecionada"
+    optionLabel="rotulo"
+    appendTo="body"
+    [showClear]="true"
+    [disabled]="!enabled"
+    [placeholder]="'portal.createso.placeholder.find-category' | translate"
+    (onChange)="aoMudar($event.value)"
+  />
+</div>

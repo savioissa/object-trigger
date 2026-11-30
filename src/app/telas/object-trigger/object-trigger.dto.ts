@@ -33,13 +33,11 @@ export enum ObjectTriggerConditionOperator {
   DIFFERENT_IGNORE_CASE = 12
 }
 
-/**
- * Qual ação é executada. Na API, WEBHOOK_CUSTOM_PAYLOAD tem o mesmo código 1 de
- * WEBHOOK_FIXED_SO_PAYLOAD (⚠ P8); aqui fica só a constante usada pela tela.
- */
+/** Qual ação é executada. A tela oferece só "Chamar webhook" (3) e "Encerrar evento" (2). */
 export enum ObjectTriggerActionType {
-  WEBHOOK_CUSTOM_PAYLOAD = 1,
-  CLOSE_EVENT = 2
+  WEBHOOK_FIXED_SO_PAYLOAD = 1,
+  CLOSE_EVENT = 2,
+  WEBHOOK_CUSTOM_PAYLOAD = 3
 }
 
 /** Tipo de dado do campo observado. */
@@ -127,8 +125,8 @@ export interface ObjectTriggerConditionDTO {
 export interface ObjectTriggerActionDTO {
   id?: number;
   type: ObjectTriggerActionType;
-  /** Nos tipos de webhook, o `id` do webhook. */
-  referredObjectId: number;
+  /** Nos tipos de webhook, o `id` do webhook; vazio em "Encerrar evento" (CLOSE_EVENT). */
+  referredObjectId: number | null;
   /** Uso conforme o tipo não documentado (⚠ P7); o protótipo guarda aqui o corpo JSON da chamada. */
   param1?: string | null;
   param2?: string | null;

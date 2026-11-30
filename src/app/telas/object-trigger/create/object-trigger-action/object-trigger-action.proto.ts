@@ -1,5 +1,5 @@
 import { ajustar } from '../../../../prototipador/teste/ajustar';
-import { criarAcaoForm } from '../../object-trigger-form.factory';
+import { AcaoEmEdicao, criarAcao } from '../../object-trigger-form.factory';
 import { deWebhookDTO } from '../../object-trigger.conversao';
 import { WEBHOOKS_MOCK } from '../../object-trigger.mock';
 import { ObjectTriggerActionComponent } from './object-trigger-action.component';
@@ -7,44 +7,37 @@ import { ObjectTriggerActionComponent } from './object-trigger-action.component'
 /** Mocks da API no modelo da tela. */
 const webhooks = () => WEBHOOKS_MOCK.map(deWebhookDTO);
 
-function comCorpo(corpo: string) {
-  const form = criarAcaoForm({ webhookId: '1', corpo });
-  form.markAllAsTouched();
-  return form;
+/** Cada estado recebe uma ação nova. */
+function acao(valores: Partial<AcaoEmEdicao> = {}, enabled = true) {
+  return { action: criarAcao(valores), webhooks: webhooks(), enabled };
 }
 
+/* Os estados "Corpo vazio" e "JSON inválido" aparecem ao sair do corpo com erro: escolha
+   "Com webhook", apague o corpo (ou deixe uma vírgula sobrando) e clique fora. */
 export default ajustar(ObjectTriggerActionComponent, {
   estados: {
     'Sem webhook': {
       descricao: 'Só Tipo e Valor, com o placeholder "Selecione o webhook".',
-      inputs: () => ({ form: criarAcaoForm(), webhooks: webhooks() })
+      inputs: () => acao()
     },
     'Com webhook': {
       descricao: 'Bloco de detalhes com URL, descrição, método e o corpo modelo.',
-      inputs: () => ({ form: criarAcaoForm({ webhookId: '1', corpo: webhooks()[0].corpoPadrao }), webhooks: webhooks() })
+      inputs: () => acao({ webhookId: '1', corpo: webhooks()[0].corpoPadrao })
     },
     'Método PUT': {
-      inputs: () => ({ form: criarAcaoForm({ webhookId: '3', corpo: webhooks()[2].corpoPadrao }), webhooks: webhooks() })
-    },
-    'Corpo vazio': {
-      descricao: 'Com webhook, o corpo ficou vazio e o usuário saiu do campo.',
-      inputs: () => ({ form: comCorpo(''), webhooks: webhooks() })
-    },
-    'JSON inválido': {
-      descricao: 'Com webhook, o corpo não é JSON válido e o usuário saiu do campo.',
-      inputs: () => ({ form: comCorpo('{\n  "to": "+55 11 99999-0000",\n}'), webhooks: webhooks() })
+      inputs: () => acao({ webhookId: '3', corpo: webhooks()[2].corpoPadrao })
     },
     'Somente leitura': {
-      descricao: 'Página do gatilho fora da edição: campos desabilitados.',
-      inputs: () => {
-        const form = criarAcaoForm({ webhookId: '1', corpo: webhooks()[0].corpoPadrao });
-        form.disable();
-        return { form, webhooks: webhooks() };
-      }
+      descricao: 'enabled = false: campos desabilitados.',
+      inputs: () => acao({ webhookId: '1', corpo: webhooks()[0].corpoPadrao }, false)
+    },
+    'Encerrar evento': {
+      descricao: 'Tipo "Encerrar evento": só o campo Tipo, sem Valor, detalhes nem corpo.',
+      inputs: () => acao({ tipo: 'ENCERRAR_EVENTO' })
     },
     'Sem webhooks cadastrados': {
       descricao: 'A lista mostra "Nenhum resultado encontrado".',
-      inputs: () => ({ form: criarAcaoForm(), webhooks: [] })
+      inputs: () => ({ action: criarAcao(), webhooks: [], enabled: true })
     }
   }
 });

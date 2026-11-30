@@ -7,7 +7,7 @@ import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
 import { Observable, catchError, finalize, forkJoin, map, of, switchMap, tap } from 'rxjs';
 
-import { GrupoCategoria, ObjectTrigger, Webhook } from '../../object-trigger.model';
+import { CategoriaCondicao, ObjectTrigger, Webhook } from '../../object-trigger.model';
 import {
   criarObjectTriggerForm,
   definirSomenteLeitura,
@@ -45,7 +45,7 @@ export class ObjectTriggerHomeComponent implements OnInit, ComAlteracoesNaoSalva
 
   /** Gatilho como está salvo: o cabeçalho mostra sempre este, não o que está sendo editado. */
   protected gatilho: ObjectTrigger | null = null;
-  protected categorias: GrupoCategoria[] = [];
+  protected categorias: CategoriaCondicao[] = [];
   protected webhooks: Webhook[] = [];
 
   protected carregando = true;
@@ -159,7 +159,7 @@ export class ObjectTriggerHomeComponent implements OnInit, ComAlteracoesNaoSalva
   }
 
   /** Categorias e webhooks; se algum falhar, a página abre sem eles e avisa por toast. */
-  private carregarOpcoes(): Observable<{ categorias: GrupoCategoria[]; webhooks: Webhook[] }> {
+  private carregarOpcoes(): Observable<{ categorias: CategoriaCondicao[]; webhooks: Webhook[] }> {
     return forkJoin({
       categorias: this.service.listarCampos().pipe(map(deCamposDTO)),
       webhooks: this.service.listarWebhooks().pipe(map(lista => lista.map(deWebhookDTO)))

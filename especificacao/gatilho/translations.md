@@ -1,6 +1,6 @@
-## Tags de Tradução
+## Translation tags
 
-**PORTUGUÊS**
+**PORTUGUESE**
 
 portal.generic.label.add-action=Adicionar ação  
 portal.generic.label.define-trigger-actions=O que acontece quando as condições são atendidas.  
@@ -39,7 +39,7 @@ portal.generic.placeholder.trigger-notes=Anotações internas sobre este gatilho
 portal.generic.placeholder.type-value=Digite o valor  
 portal.generic.placeholder.value-not-applicable=Não se aplica a este operador  
 
-**ESPANHOL**
+**SPANISH**
 
 portal.generic.label.add-action=Agregar acción  
 portal.generic.label.define-trigger-actions=Qué sucede cuando se cumplen las condiciones.  
@@ -78,7 +78,7 @@ portal.generic.placeholder.trigger-notes=Notas internas sobre este disparador (o
 portal.generic.placeholder.type-value=Ingrese el valor  
 portal.generic.placeholder.value-not-applicable=No se aplica a este operador  
 
-**INGLÊS**
+**ENGLISH**
 
 portal.generic.label.add-action=Add action  
 portal.generic.label.define-trigger-actions=What happens when the conditions are met.  

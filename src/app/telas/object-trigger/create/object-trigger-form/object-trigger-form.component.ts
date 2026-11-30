@@ -8,8 +8,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { SkeletonModule } from 'primeng/skeleton';
 
-import { GrupoCategoria, STATUS_OBJECT_TRIGGER, TAG_STATUS, Webhook } from '../../object-trigger.model';
-import { ObjectTriggerForm, exibirErro } from '../../object-trigger-form.factory';
+import { CategoriaCondicao, STATUS_OBJECT_TRIGGER, TAG_STATUS, TAG_TIPO_CONDICAO, Webhook } from '../../object-trigger.model';
+import { ListaControle, ObjectTriggerForm, exibirErro, informarValidadeLista } from '../../object-trigger-form.factory';
 import { ObjectTriggerActionGroupComponent } from '../object-trigger-action-group/object-trigger-action-group.component';
 import { ObjectTriggerConditionGroupComponent } from '../object-trigger-condition-group/object-trigger-condition-group.component';
 
@@ -42,18 +42,34 @@ export class ObjectTriggerFormComponent implements OnInit {
   private readonly primengConfig = inject(PrimeNGConfig);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Formulário do gatilho, criado pela página que usa o componente. */
   @Input({ required: true }) form!: ObjectTriggerForm;
-  @Input() categorias: GrupoCategoria[] = [];
+  /** Categorias (uma por campo, sem grupos), repassadas aos blocos de condições. */
+  @Input() objectTriggerFields: CategoriaCondicao[] = [];
+  /** Webhooks cadastrados, repassados ao grupo de ações. */
   @Input() webhooks: Webhook[] = [];
   /** Enquanto as opções (e, na página do gatilho, o próprio gatilho) são buscadas: skeleton. */
-  @Input() carregando = false;
-  /** Campos travados e sem adicionar nem remover condições e ações. */
-  @Input() somenteLeitura = false;
+  @Input() loading = false;
+  /** Controla se o formulário pode ser editado (campos, adicionar e remover condições e ações). */
+  @Input() enabled = true;
 
   protected readonly uid = `object-trigger-${proximoId++}`;
   protected readonly statusOpcoes = STATUS_OBJECT_TRIGGER;
   protected readonly tagStatus: Record<string, string> = TAG_STATUS;
+  /** Título de cada bloco de condições: o tipo (AND/OR) é do form, não do bloco. */
+  protected readonly tagTipoCondicao = TAG_TIPO_CONDICAO;
   protected readonly exibirErro = exibirErro;
+
+  /** `conditionsChange` de um bloco ou `actionsChange` do grupo de ações: a lista inteira passa a valer no formulário. */
+  protected aoMudarLista<T>(controle: ListaControle<T>, itens: T[]): void {
+    controle.setValue(itens);
+    controle.markAsDirty();
+  }
+
+  /** `validityChange` de um bloco ou do grupo de ações: decide, junto com o resto do formulário, se "Criar"/"Salvar" habilita. */
+  protected aoMudarValidade<T>(controle: ListaControle<T>, valido: boolean): void {
+    informarValidadeLista(controle, valido);
+  }
 
   ngOnInit(): void {
     this.aplicarTraducaoPrimeng();

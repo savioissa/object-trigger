@@ -5,6 +5,6 @@ export default ajustar(ObjectTriggerJsonEditorComponent, {
   largura: 520,
   variacoes: {
     'Padrão': {},
-    'Inválido': { invalido: true }
+    'Inválido': { invalid: true }
   }
 });

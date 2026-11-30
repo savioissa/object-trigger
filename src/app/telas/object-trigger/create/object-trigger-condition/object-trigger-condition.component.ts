@@ -1,30 +1,43 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  inject
+} from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 
+import { CategoriaCondicao, Operador, operadorExigeValor, operadorUsaIntervalo } from '../../object-trigger.model';
 import {
-  CategoriaCondicao,
-  GrupoCategoria,
-  OPERADORES,
-  Operador,
-  TAG_OPERADOR,
-  operadorExigeValor,
-  operadorUsaIntervalo
-} from '../../object-trigger.model';
-import { CondicaoForm, exibirErro, sincronizarCamposCondicao } from '../../object-trigger-form.factory';
-import { ObjectTriggerCategoryComponent } from '../object-trigger-category/object-trigger-category.component';
+  CondicaoEmEdicao,
+  CondicaoForm,
+  criarCondicao,
+  criarCondicaoForm,
+  exibirErro,
+  sincronizarCamposCondicao
+} from '../../object-trigger-form.factory';
+import { ObjectTriggerFieldFkComponent } from '../object-trigger-field-fk/object-trigger-field-fk.component';
+import { ObjectTriggerOperatorComponent } from '../object-trigger-operator/object-trigger-operator.component';
 
 let proximoId = 0;
 
 /**
- * Uma condição: Categoria (`app-object-trigger-category`), Operador e Valor, dentro do cartão.
- * Usada em cada linha do bloco de condições.
+ * Uma condição: Categoria (`app-object-trigger-field-fk`), Operador (`app-object-trigger-operator`)
+ * e Valor, dentro do cartão.
+ * Recebe a condição e devolve a condição inteira a cada alteração (`conditionChange`), mais a
+ * mudança de validade (`validityChange`). Usada em cada linha do bloco de condições.
  */
 @Component({
   selector: 'app-object-trigger-condition',
@@ -39,78 +52,142 @@ let proximoId = 0;
     DropdownModule,
     InputNumberModule,
     InputTextModule,
-    ObjectTriggerCategoryComponent
+    ObjectTriggerFieldFkComponent,
+    ObjectTriggerOperatorComponent
   ],
   templateUrl: './object-trigger-condition.component.html',
   styleUrl: './object-trigger-condition.component.css'
 })
-export class ObjectTriggerConditionComponent {
-  /** Linha do formulário; em somente leitura chega desabilitada. */
-  @Input({ required: true }) condicao!: CondicaoForm;
+export class ObjectTriggerConditionComponent implements OnChanges {
+  /** Condição a exibir e editar. */
+  @Input() condition: CondicaoEmEdicao = criarCondicao();
+  /** Categorias, para as opções do campo Categoria e os valores do tipo Lista. */
+  @Input() objectTriggerFields: CategoriaCondicao[] = [];
+  /** Controla se a condição pode ser editada. */
+  @Input() enabled = true;
 
-  /** Categorias agrupadas, no formato do dropdown com grupos (cabeçalho + itens). */
-  @Input()
-  set gruposCategoria(grupos: GrupoCategoria[]) {
-    this.grupos = grupos;
-    this.categorias = grupos.flatMap(g => g.itens);
-  }
+  /** Disparado a cada alteração, com a condição inteira. */
+  @Output() conditionChange = new EventEmitter<CondicaoEmEdicao>();
+  /** Disparado quando a condição passa de válida para inválida, ou o contrário. */
+  @Output() validityChange = new EventEmitter<boolean>();
 
-  protected grupos: GrupoCategoria[] = [];
-  private categorias: CategoriaCondicao[] = [];
+  protected form: CondicaoForm = criarCondicaoForm();
+  /** Última condição emitida: quando volta pelo input, o formulário não é refeito (mantém o "tocado"). */
+  private ultimaEmitida: CondicaoEmEdicao | null = null;
+  private ultimaValidade = true;
+  private inscricao?: Subscription;
 
-  protected readonly operadores: Operador[] = [...OPERADORES];
-  protected readonly tagOperador: Record<string, string> = TAG_OPERADOR;
   protected readonly uid = `condicao-${proximoId++}`;
+  protected readonly exibirErro = exibirErro;
   private readonly translate = inject(TranslateService);
+
+  constructor() {
+    this.montarFormulario();
+    inject(DestroyRef).onDestroy(() => this.inscricao?.unsubscribe());
+  }
 
   /** Idioma do usuário: define o formato do número (separador decimal e de milhar). */
   protected get idioma(): string {
     return this.translate.currentLang || this.translate.defaultLang;
   }
-  protected readonly exibirErro = exibirErro;
 
-  protected categoriaDe(condicao: CondicaoForm): CategoriaCondicao | undefined {
-    const id = condicao.controls.categoriaId.value;
-    return this.categorias.find(c => c.id === id);
+  ngOnChanges(mudancas: SimpleChanges): void {
+    if (mudancas['condition'] && this.condition !== this.ultimaEmitida) {
+      this.montarFormulario();
+    } else if (mudancas['enabled']) {
+      this.aplicarHabilitado();
+    }
+  }
+
+  private montarFormulario(): void {
+    this.inscricao?.unsubscribe();
+    this.form = criarCondicaoForm(this.condition);
+    this.aplicarHabilitado();
+    this.ultimaValidade = this.form.valid;
+    this.inscricao = this.form.valueChanges.subscribe(() => this.emitir());
+  }
+
+  /** Somente leitura trava tudo; em edição, Operador e Valor seguem a categoria e o operador. */
+  private aplicarHabilitado(): void {
+    if (this.enabled) {
+      this.form.enable({ emitEvent: false });
+      sincronizarCamposCondicao(this.form, false);
+    } else {
+      this.form.disable({ emitEvent: false });
+    }
+  }
+
+  private emitir(): void {
+    if (!this.enabled) {
+      return;
+    }
+    // Devolve a condição recebida com os campos editados; o tipo (AND/OR) é do form
+    const condicao: CondicaoEmEdicao = { ...this.condition, ...this.form.getRawValue() };
+    this.ultimaEmitida = condicao;
+    this.conditionChange.emit(condicao);
+    const valida = this.form.valid;
+    if (valida !== this.ultimaValidade) {
+      this.ultimaValidade = valida;
+      this.validityChange.emit(valida);
+    }
+  }
+
+  protected categoriaDe(form: CondicaoForm): CategoriaCondicao | undefined {
+    const id = form.controls.categoriaId.value;
+    return this.objectTriggerFields.find(c => c.id === id);
   }
 
   /** Com o operador escolhido, o campo Valor não se aplica (Presente, Ausente). */
-  protected valorNaoSeAplica(condicao: CondicaoForm): boolean {
-    return condicao.controls.categoriaId.value != null && !operadorExigeValor(condicao.controls.operador.value);
+  protected valorNaoSeAplica(form: CondicaoForm): boolean {
+    return form.controls.categoriaId.value != null && !operadorExigeValor(form.controls.operador.value);
   }
 
   /** "Entre" e "Entre ou igual": o Valor vira dois campos (de e até). */
-  protected usaIntervalo(condicao: CondicaoForm): boolean {
-    return condicao.controls.categoriaId.value != null && operadorUsaIntervalo(condicao.controls.operador.value);
+  protected usaIntervalo(form: CondicaoForm): boolean {
+    return form.controls.categoriaId.value != null && operadorUsaIntervalo(form.controls.operador.value);
   }
 
   /**
    * Placeholder do campo Valor: "Não se aplica" com operador sem valor; no intervalo, "De" ou "Até";
    * nos demais casos, o do tipo da categoria.
    */
-  protected placeholderValor(condicao: CondicaoForm, doTipo: string, doIntervalo: string | null): string {
-    if (this.valorNaoSeAplica(condicao)) {
+  protected placeholderValor(form: CondicaoForm, doTipo: string, doIntervalo: string | null): string {
+    if (this.valorNaoSeAplica(form)) {
       return 'portal.generic.placeholder.value-not-applicable';
     }
     return doIntervalo ?? doTipo;
   }
 
   /**
-   * Ao trocar a categoria: os valores anteriores perdem o sentido e são limpos; o operador é mantido
-   * (a lista é a mesma para todas as categorias) ou, se ainda não houver, começa em "Igual a".
+   * Categoria escolhida (`fieldSelected`): os valores anteriores perdem o sentido e são limpos; o
+   * operador é mantido (a lista é a mesma para todas as categorias) ou, se ainda não houver, começa em "Igual a".
    */
-  protected aoMudarCategoria(condicao: CondicaoForm): void {
-    const { categoriaId, operador, valor, valorFim } = condicao.controls;
-    if (categoriaId.value != null && operador.value == null) {
+  protected aoEscolherCategoria(categoria: CategoriaCondicao): void {
+    const { categoriaId, operador, valor, valorFim } = this.form.controls;
+    categoriaId.setValue(categoria.id, { emitEvent: false });
+    if (operador.value == null) {
       operador.setValue('IGUAL', { emitEvent: false });
     }
     valor.reset(null, { emitEvent: false });
     valorFim.reset(null, { emitEvent: false });
-    sincronizarCamposCondicao(condicao);
+    sincronizarCamposCondicao(this.form);
   }
 
-  /** Ao trocar o operador: libera ou bloqueia o campo Valor conforme o operador usa valor. */
-  protected aoMudarOperador(condicao: CondicaoForm): void {
-    sincronizarCamposCondicao(condicao);
+  /** Categoria limpa (`cleared`): a condição volta ao estado Sem categoria. */
+  protected aoLimparCategoria(): void {
+    const { categoriaId, operador, valor, valorFim } = this.form.controls;
+    categoriaId.setValue(null, { emitEvent: false });
+    operador.reset(null, { emitEvent: false });
+    valor.reset(null, { emitEvent: false });
+    valorFim.reset(null, { emitEvent: false });
+    sincronizarCamposCondicao(this.form);
+  }
+
+  /** Operador escolhido (`operatorSelected`): libera ou bloqueia o campo Valor conforme o operador usa valor. */
+  protected aoEscolherOperador(escolhido: Operador): void {
+    const { operador } = this.form.controls;
+    operador.setValue(escolhido, { emitEvent: false });
+    operador.markAsTouched();
+    sincronizarCamposCondicao(this.form);
   }
 }

@@ -1,108 +1,130 @@
 # app-object-trigger-condition-group
 
-### Aplicação
-Bloco de condições de um tipo de combinação. A página usa dois: "Todas as condições devem
-ser atendidas" (todas precisam ser verdadeiras) e "Qualquer condição deve ser atendida"
-(basta uma ser verdadeira). O bloco define o tipo de cada condição que está nele: no bloco
-"Todas", toda condição é do tipo AND (1); no bloco "Qualquer", do tipo OR (2) (ver Tipo da
-condição). Cada bloco lista as condições, uma por linha, e permite
-adicionar e remover condições. Cada condição (Categoria, Operador e Valor) é um
-`app-object-trigger-condition`; o botão de remover fica neste componente, ao lado dela.
+### Purpose
+Block of conditions to be used in the trigger form. It lists the conditions, one per row, and
+lets the user add and remove conditions. Each condition (Category, Operator and Value) is an
+`app-object-trigger-condition`; the remove button belongs to this component, next to it. The
+block has no title and does not know the condition type (AND or OR): both belong to the form
+(see `../app-object-trigger-form.md` › Condition type).
 
-### Componentização
-| Componente                     | Tipo    | Onde é usado |
-| ------------------------------ | ------- | ------------ |
-| `app-object-trigger-condition` | Interno | Uma por condição do bloco: Categoria, Operador e Valor (`app-object-trigger-condition.md`) |
-| `p-button`                     | Externo | Botões "Remover condição" e "Adicionar condição" |
+### Components
+| Component                      | Type     | Where it is used |
+| ------------------------------ | -------- | ---------------- |
+| `app-object-trigger-condition` | Internal | One per condition of the block: Category, Operator and Value (`app-object-trigger-condition.md`) |
+| `p-button`                     | External | "Remove condition" and "Add condition" buttons |
 
-### Elementos
+### Inputs
 
-#### Título do bloco
-- **Tag:** recebido de `app-object-trigger-form`: `portal.generic.label.all-conditions-satisfied`
-  no bloco "Todas" (tipo AND) e `portal.generic.label.any-condition-satisfied` no bloco
-  "Qualquer" (tipo OR)
-- **CSS:** `medium`; `m-0` (PrimeFlex); h3;
+| Name | Type | Description |
+| :---- | :---- | :---- |
+| `conditions` | ObjectTriggerConditionDTO\[\] | Conditions of the block |
+| `objectTriggerFields` | ObjectTriggerFieldDTO\[\] | Categories, passed on to each condition |
+| `enabled` | Boolean (default=true) | Controls whether the block can be edited (adding, removing and editing conditions) |
 
-#### Tipo da condição
-- **Tag:** — (não aparece na tela; é definido pelo bloco)
-- **Regras:**
-  - O tipo de uma condição é dado pelo bloco em que o usuário a preenche: ao adicionar uma
-    condição no bloco "Todas", ela é do tipo AND; no bloco "Qualquer", do tipo OR. O usuário
-    não escolhe o tipo em nenhum campo.
-  - Ao salvar (botões "Criar" e "Salvar"), cada condição vai com o tipo do seu bloco.
-  - Ao abrir um gatilho salvo, as condições do tipo AND aparecem no bloco "Todas" e as do
-    tipo OR, no bloco "Qualquer", na ordem em que foram salvas.
-  - Uma condição não muda de bloco: para trocar o tipo, o usuário remove a condição de um
-    bloco e a adiciona no outro.
-- **Origem do dado:** `ObjectTriggerDTO.conditions[].type` (enum `ObjectTriggerConditionType`)
+### Outputs
 
-  | Enum | Valor | Bloco      | Título do bloco                                  |
-  | ---- | ----- | ---------- | ------------------------------------------------ |
-  | 1    | AND   | "Todas"    | `portal.generic.label.all-conditions-satisfied`  |
-  | 2    | OR    | "Qualquer" | `portal.generic.label.any-condition-satisfied`   |
+| Name | Type | Description |
+| :---- | :---- | :---- |
+| `conditionsChange` | Event\<ObjectTriggerConditionDTO\[\]\> | Fired when a condition is added, removed or changed, with the whole list of the block |
+| `validityChange` | Event\<Boolean\> | Fired when the block goes from valid to invalid, or the other way around |
 
-#### Lista de condições
-- **CSS:** `flex flex-column gap-3` (PrimeFlex); 1rem entre as linhas.
-- **Componente:** `app-object-trigger-condition`, um por condição, recebendo a condição e as
-  categorias agrupadas.
-- **Regras:** uma linha por condição, na ordem em que foram adicionadas; sem limite de
-  quantidade; sem nenhuma condição, a lista não aparece. Em somente leitura, cada
-  `app-object-trigger-condition` recebe a condição com os campos desabilitados.
+### Elements
 
-#### Botão "Remover condição"
-- **Tag:** — (só ícone, sem tooltip nem `aria-label`, por decisão do time)
-- **Componente:** `p-button`
-- **Ícone:** `pi pi-trash`
-- **CSS:** `btn--md btn--neutral`; `flex-shrink-0` (PrimeFlex); ícone cinza, sem fundo; 48 × 32px, com a
-  largura padrão do PrimeNG para botão só com ícone.
-- **Comportamento:** ao clicar, remove a condição imediatamente, sem confirmação.
-- **Regras:** não aparece em somente leitura.
+#### Condition list
+- **CSS:** `flex flex-column gap-3` (PrimeFlex); 1rem between the rows.
+- **Component:** `app-object-trigger-condition`, one per condition, receiving the condition
+  (`condition`), the categories (`objectTriggerFields`) and `enabled`.
+- **Behavior:**
+  - on each `conditionChange`, the block replaces the changed condition with the received one
+    and emits `conditionsChange` with the whole list. The changed condition is found by its
+    **position** in the list, because new conditions do not have an id yet;
+  - on each `validityChange` of a condition, the block recalculates its own validity (see
+    Block validity).
+- **Rules:**
+  - one row per condition, in the order they were added; no limit on the number; with no
+    conditions, the list is not shown;
+  - with `enabled` = false, each `app-object-trigger-condition` receives `enabled` = false.
 
-#### Botão "Adicionar condição"
+#### Block validity
+- **Tag:** — (not shown on screen)
+- **Rules:**
+  - the block is valid when all its conditions are valid; a block with no conditions is
+    valid;
+  - **initial value:** the block starts valid, and so does each condition.
+    `app-object-trigger-condition` only emits `validityChange` when its validity changes, and
+    starting valid is the natural choice: a new condition is empty, and empty is valid; a
+    saved condition was already valid. When the `conditions` input brings a new list from
+    outside (trigger loaded, or changes discarded), the block starts valid again;
+  - **when a condition is removed:** its validity leaves the calculation. If it was the only
+    invalid one, the block becomes valid again and emits `validityChange` with `true`;
+  - the block only emits `validityChange` when its own validity changes; the form uses this
+    validity to enable or not "Create" and "Save".
+
+#### "Remove condition" button
+- **Tag:** — (icon only, no tooltip and no `aria-label`, by team decision)
+- **Component:** `p-button`
+- **Icon:** `pi pi-trash`
+- **CSS:** `btn--md btn--neutral`; `flex-shrink-0` (PrimeFlex); gray icon, no background; 48 × 32px, with the
+  default PrimeNG width for an icon-only button.
+- **Behavior:** on click, removes the condition right away, without confirmation, emits
+  `conditionsChange` with the list without it and recalculates the block validity.
+- **Rules:** not shown with `enabled` = false.
+
+#### "Add condition" button
 - **Tag:** `portal.generic.label.add-condition`
-- **Componente:** `p-button`
-- **Ícone:** `pi pi-plus`
-- **CSS:** `customer-portal-button-positive-color` no elemento que envolve o botão; fundo branco, texto azul.
-- **Comportamento:** ao clicar, adiciona uma condição vazia ao fim do bloco, com Operador e
-  Valor desabilitados.
-- **Regras:** não aparece em somente leitura.
+- **Component:** `p-button`
+- **Icon:** `pi pi-plus`
+- **CSS:** `customer-portal-button-positive-color` on the element that wraps the button; white background, blue text.
+- **Behavior:** on click, adds a new condition at the end of the block and emits
+  `conditionsChange`. The new condition has empty `field`, `operator`, `value1` and `value2`;
+  its `type` is not set by the block (see `../app-object-trigger-form.md` › Condition type).
+  On screen, Operator and Value appear disabled. Since an empty condition is valid, the block
+  validity does not change.
+- **Rules:** not shown with `enabled` = false.
 
-#### Mensagem "Nenhuma condição"
+#### "No conditions" message
 - **Tag:** `portal.generic.label.no-conditions`
 - **CSS:** `description-medium`; `m-0` (PrimeFlex)
-- **Regras:** só aparece em somente leitura, quando o bloco não tem nenhuma linha; ocupa o
-  lugar da lista.
+- **Rules:** only shown with `enabled` = false, when the block has no rows; takes the place
+  of the list.
 
 ### Layout
-O bloco é uma coluna, com 1rem entre os itens (`flex flex-column gap-3`, PrimeFlex):
+The block is a column, with 1rem between the items (`flex flex-column gap-3`, PrimeFlex):
 
-1. **Título do bloco (topo).**
-2. **Lista de condições:** cada linha tem duas partes, alinhadas ao centro e com 16px entre elas (`flex align-items-center gap-3`, PrimeFlex):
-   1. **Esquerda (ocupa o espaço restante):** `app-object-trigger-condition` (`flex-1 min-w-0`,
-      PrimeFlex), com o card de Categoria, Operador e Valor (layout interno em
+1. **Condition list (top):** each row has two parts, vertically centered and with 16px between them (`flex align-items-center gap-3`, PrimeFlex):
+   1. **Left (takes the remaining space):** `app-object-trigger-condition` (`flex-1 min-w-0`,
+      PrimeFlex), with the Category, Operator and Value card (inner layout in
       `app-object-trigger-condition.md`).
-   2. **Direita (largura do botão, 48px):** botão "Remover condição", centralizado na altura do card. Em
-      somente leitura, essa coluna não existe e o card ocupa a largura toda.
-3. **Botão "Adicionar condição" (embaixo, alinhado à esquerda).** Em somente leitura, não
-   aparece; sem linhas, a mensagem "Nenhuma condição" fica logo abaixo do título.
+   2. **Right (button width, 48px):** "Remove condition" button, vertically centered on the card. With
+      `enabled` = false, this column does not exist and the card takes the full width.
+2. **"Add condition" button (bottom, left-aligned).** With `enabled` = false, it is not
+   shown; with no rows, the "No conditions" message takes the place of the list.
 
-### Estados
-| Estado                   | Quando                                               | O que deve ser exibido                                                                           |
+### States
+| State                    | When                                                 | What is shown                                                                                    |
 | ------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Sem condições            | O bloco não tem nenhuma linha                        | Só o título e o botão "Adicionar condição"                                                      |
-| Com condições            | O bloco tem uma ou mais condições                    | Uma `app-object-trigger-condition` por condição, cada uma com a lixeira ao lado; "Adicionar condição" embaixo |
-| Somente leitura          | Página do gatilho fora do modo de edição             | Condições com os campos desabilitados (estados em `app-object-trigger-condition.md`); sem "Remover condição" nem "Adicionar condição" |
-| Somente leitura sem condições | Somente leitura e o bloco sem nenhuma linha     | Título do bloco e `portal.generic.label.no-conditions` |
+| No conditions            | The block has no rows                                | Only the "Add condition" button                                                                  |
+| With conditions          | The block has one or more conditions                 | One `app-object-trigger-condition` per condition, each with the trash button next to it; "Add condition" below |
+| Read-only                | `enabled` = false (trigger page outside edit mode)   | Conditions with `enabled` = false, fields disabled (states in `app-object-trigger-condition.md`); no "Remove condition" and no "Add condition" |
+| Read-only with no conditions | `enabled` = false and the block has no rows      | `portal.generic.label.no-conditions` |
 
-### Comportamentos
-- **Dado** o bloco em edição, **quando** o usuário clica em "Adicionar condição", **então** uma
-  nova `app-object-trigger-condition` vazia aparece no fim da lista.
-- **Dado** o bloco em edição, **quando** o usuário clica na lixeira de uma condição, **então**
-  aquela `app-object-trigger-condition` sai da lista, sem confirmação.
-- Os comportamentos dos campos (troca de categoria, de operador etc.) estão em
+### Behaviors
+- **Given** the block in edit mode, **when** the user clicks "Add condition", **then** a new
+  empty `app-object-trigger-condition` appears at the end of the list and the block emits
+  `conditionsChange`.
+- **Given** the block in edit mode, **when** the user changes a condition, **then** the block
+  replaces the condition at that position and emits `conditionsChange` with the whole list.
+- **Given** the block in edit mode, **when** a condition goes from valid to invalid, or the
+  other way around, **then** the block recalculates its validity and, if it changed, emits
+  `validityChange`.
+- **Given** the block in edit mode, **when** the user clicks the trash button of a condition,
+  **then** that `app-object-trigger-condition` leaves the list, without confirmation; the
+  block emits `conditionsChange` and, if the removed condition was the only invalid one,
+  `validityChange` with `true`.
+- The behaviors of the fields (changing the category, the operator etc.) are in
   `app-object-trigger-condition.md`.
 
 ### CSS
-| Classe                          | Definição |
-| ------------------------------- | --------- |
+| Class                           | Definition |
+| ------------------------------- | ---------- |
 | :host                           | display: block; |

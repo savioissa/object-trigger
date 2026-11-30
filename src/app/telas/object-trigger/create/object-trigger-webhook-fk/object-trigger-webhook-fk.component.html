@@ -1,0 +1,12 @@
+<p-dropdown
+  [options]="opcoes"
+  [ngModel]="selecionado"
+  optionLabel="nome"
+  [filter]="true"
+  filterBy="nome"
+  appendTo="body"
+  [showClear]="true"
+  [disabled]="!enabled"
+  [placeholder]="'portal.generic.placeholder.select-webhook' | translate"
+  (onChange)="aoMudar($event.value)"
+/>

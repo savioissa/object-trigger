@@ -69,25 +69,22 @@ export interface CategoriaCondicao {
   id: string;
   /** Nome do campo dentro do grupo, ex.: "Status". */
   label: string;
-  /** Nome do grupo a que pertence, ex.: "Ordem de serviço". Usado no texto do item selecionado. */
+  /** Nome do grupo a que pertence, ex.: "Ordem de serviço". Entra no texto do item: "Grupo -> Categoria". */
   grupo: string;
   tipo: TipoCampo;
   /** Só para categorias do tipo LISTA. */
   valores?: OpcaoValor[];
 }
 
-/** Grupo de categorias exibido no dropdown agrupado (cabeçalho + itens). */
-export interface GrupoCategoria {
-  label: string;
-  itens: CategoriaCondicao[];
-}
-
-export type TipoAcao = 'WEBHOOK';
-export const TIPOS_ACAO: TipoAcao[] = ['WEBHOOK'];
+/** Tipos de ação que a tela oferece: "Chamar webhook" (WEBHOOK_CUSTOM_PAYLOAD, 3) e "Encerrar evento" (CLOSE_EVENT, 2). */
+export type TipoAcao = 'WEBHOOK' | 'ENCERRAR_EVENTO';
+/** Na ordem do campo Tipo: "Chamar webhook" primeiro. */
+export const TIPOS_ACAO: TipoAcao[] = ['WEBHOOK', 'ENCERRAR_EVENTO'];
 
 /** Tag de tradução de cada tipo de ação. */
 export const TAG_TIPO_ACAO: Record<TipoAcao, string> = {
-  WEBHOOK: 'portal.generic.label.get-webhook'
+  WEBHOOK: 'portal.generic.label.get-webhook',
+  ENCERRAR_EVENTO: 'iclass.generic.label.close-event'
 };
 
 export type MetodoHttp = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -101,6 +98,15 @@ export interface Webhook {
   /** Corpo sugerido, copiado para a ação quando o webhook é escolhido. */
   corpoPadrao: string;
 }
+
+/** Tipo da condição, na ordem do enum ObjectTriggerConditionType: AND (1) no bloco "Todas", OR (2) no "Qualquer". */
+export type TipoCondicao = 'AND' | 'OR';
+
+/** Título do bloco de cada tipo. */
+export const TAG_TIPO_CONDICAO: Record<TipoCondicao, string> = {
+  AND: 'portal.generic.label.all-conditions-satisfied',
+  OR: 'portal.generic.label.any-condition-satisfied'
+};
 
 /** Valor de condição no payload: datas vão como "AAAA-MM-DD". */
 export type ValorCondicao = string | number;
@@ -116,7 +122,9 @@ export interface Condicao {
 
 export interface Acao {
   tipo: TipoAcao;
-  webhookId: string;
+  /** `null` em "Encerrar evento". */
+  webhookId: string | null;
+  /** Vazio em "Encerrar evento". */
   corpo: string;
 }
 

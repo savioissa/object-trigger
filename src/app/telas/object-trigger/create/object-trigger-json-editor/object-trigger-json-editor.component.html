@@ -1,6 +1,6 @@
 <div
   class="json-editor flex overflow-hidden border-1 border-round"
-  [class.json-editor--invalido]="invalido"
+  [class.json-editor--invalido]="invalid"
   [class.opacity-60]="desabilitado()"
 >
   <div #gutter class="json-editor__gutter flex-none overflow-hidden text-right select-none" aria-hidden="true">
@@ -14,7 +14,7 @@
     [id]="inputId"
     [rows]="rows"
     [disabled]="desabilitado()"
-    [attr.aria-invalid]="invalido"
+    [attr.aria-invalid]="invalid"
     [attr.aria-describedby]="describedBy"
     wrap="off"
     spellcheck="false"

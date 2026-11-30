@@ -57,9 +57,9 @@
 } @else {
   <app-object-trigger-form
     [form]="form"
-    [categorias]="categorias"
+    [objectTriggerFields]="categorias"
     [webhooks]="webhooks"
-    [carregando]="carregando"
-    [somenteLeitura]="!editando"
+    [loading]="carregando"
+    [enabled]="editando"
   />
 }

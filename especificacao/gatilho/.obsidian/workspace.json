@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "form/conditions/app-object-trigger-category.md",
+                "file": "form/conditions/app-object-trigger-field-fk.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "app-object-trigger-category"
+              "title": "app-object-trigger-field-fk"
             }
           }
         ]
@@ -99,7 +99,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "criacao/app-object-trigger-action.md",
+                "file": "form/conditions/app-object-trigger-field-fk.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -188,43 +188,43 @@
       "bases:Criar nova base": false
     }
   },
-  "active": "b84e6a2db985dc4a",
+  "active": "b57b10ddc3bb31f5",
   "lastOpenFiles": [
-    "home/app-object-trigger-home.md",
+    "form/app-object-trigger-form.md.tmp.22200.3f066c026bf8",
+    "form/conditions/app-object-trigger-condition.md.tmp.22200.9a46b5e0270b",
+    "form/app-object-trigger-form.md.tmp.22200.b558fcaf39a1",
+    "form/app-object-trigger-form.md.tmp.22200.a05d89f4b2cf",
+    "form/conditions/app-object-trigger-condition-group.md.tmp.22200.4d652ef64c81",
+    "form/conditions/app-object-trigger-condition-group.md",
+    "form/conditions/app-object-trigger-condition.md",
+    "e5AmvFjy",
+    "home/n4Evv5Io",
+    "form/actions/app-object-trigger-action-group.md.tmp.22200.86da0bdbafde",
+    "create/app-object-trigger-create.md.tmp.22200.e885aacd2833",
+    "translations.md",
+    "list/app-object-trigger-list.md.tmp.22200.794d6623ed75",
+    "form/conditions/app-object-trigger-field-fk.md",
+    "form/actions/app-object-trigger-action.md",
+    "form/actions/app-object-trigger-json-editor.md",
+    "form/actions/app-object-trigger-action-group.md",
+    "form/actions/app-object-trigger-webhook-fk.md",
+    "form/actions/ObjectTriggerActionType.md",
+    "home/EKgOX8E0",
+    "traducoes.md",
     "form/README.md",
+    "form/app-object-trigger-form.md",
+    "form/conditions/ObjectTriggerConditionOperator.md",
+    "form/conditions/app-object-trigger-operator.md",
+    "home/app-object-trigger-home.md",
     "README.md",
     "form/conditions/app-object-trigger-category.md",
-    "traducoes.md",
-    "form/app-object-trigger-form.md",
     "create/app-object-trigger-create.md",
     "list/app-object-trigger-card.md",
-    "form/conditions/app-object-trigger-condition-group.md",
-    "sedvKyyJZ",
-    "sedh9tIq9",
-    "form/actions/app-object-trigger-json-editor.md",
-    "form/actions/app-object-trigger-action.md",
-    "form/actions/app-object-trigger-action-group.md",
-    "form/conditions/app-object-trigger-condition.md",
-    "form/conditions",
-    "form/actions",
     "condition-group/app-object-trigger-condition-group.md",
     "condition/app-object-trigger-condition.md",
     "condition/app-object-trigger-category.md",
     "lista/app-object-trigger-list.md",
     "lista/app-object-trigger-filter.md",
-    "lista/app-object-trigger-card.md",
-    "lista/README.md",
-    "criacao/app-object-trigger-condition-group.md",
-    "criacao/app-object-trigger-fields.md",
-    "criacao/app-object-trigger-form.md",
-    "criacao/app-object-trigger-json-editor.md",
-    "criacao/app-object-trigger-action.md",
-    "criacao/app-object-trigger-placeholders-panel.md",
-    "lista/VgH6gu3P",
-    "criacao/hI5fHFR2",
-    "README.md.tmp.27656.991799419ca7",
-    "traducoes.md.tmp.27656.64c1d256b8cc",
-    "tRQNufA2",
-    "gj0SNGoy"
+    "lista/app-object-trigger-card.md"
   ]
 }

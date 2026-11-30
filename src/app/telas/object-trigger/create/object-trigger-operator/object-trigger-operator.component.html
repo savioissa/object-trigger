@@ -1,0 +1,12 @@
+<p-dropdown
+  [options]="operadores"
+  [ngModel]="selectedOperator ?? null"
+  scrollHeight="480px"
+  appendTo="body"
+  [disabled]="!enabled"
+  [placeholder]="'portal.generic.label.select' | translate"
+  (onChange)="operatorSelected.emit($event.value)"
+>
+  <ng-template pTemplate="selectedItem" let-operador>{{ tagOperador[operador] | translate }}</ng-template>
+  <ng-template pTemplate="item" let-operador>{{ tagOperador[operador] | translate }}</ng-template>
+</p-dropdown>
